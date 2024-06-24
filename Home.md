@@ -32,7 +32,7 @@ Run XAMPP as Administrator.
 
 Go to phpMyAdmin and create database for this.
 
-Go to folder C:\xampp\htdocs\i4ware_AI_Assistant_Real_Time_Chat\saas-app.
+Go to folder C:\xampp\htdocs\i4ware_SDK\saas-app.
 
 Copy .env.example with name .env
 
@@ -64,7 +64,7 @@ Settings above is for admin domain case when you run php artisan db:seed command
 
 Settings above is for OpenAI ([https://openai.com/api/](https://openai.com/api/)) and Pusher ([https://pusher.com/](https://pusher.com/)) support.
 
-Then run commands below in C:\xampp\htdocs\i4ware_AI_Assistant_Real_Time_Chat\saas-app folder on Windows PowerShell/CMD/Terminal.
+Then run commands below in C:\xampp\htdocs\i4ware_SDK\saas-app folder on Windows PowerShell/CMD/Terminal.
 
 `composer install`
 
@@ -80,13 +80,13 @@ Then run commands below in C:\xampp\htdocs\i4ware_AI_Assistant_Real_Time_Chat\sa
 
 ## Install Front-end
 
-Go to folder C:\xampp\htdocs\i4ware_AI_Assistant_Real_Time_Chat\login-form.
+Go to folder C:\xampp\htdocs\i4ware_SDK\login-form.
 
 Copy .env.sample with name .env.local
 
 Edit .env.local and add right settings for REACT_APP_PUSHER_KEY= and REACT_APP_PUSHER_CLUSTER= which you get from Pusher www-site at [https://pusher.com/](https://pusher.com/).
 
-Then run command below in C:\xampp\htdocs\i4ware_AI_Assistant_Real_Time_Chat\login-form on Windows PowerShell/CMD/Terminal.
+Then run command below in C:\xampp\htdocs\i4ware_SDK\login-form on Windows PowerShell/CMD/Terminal.
 
 `npm install --legacy-peer-deps`
 
