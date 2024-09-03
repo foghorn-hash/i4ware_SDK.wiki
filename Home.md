@@ -93,3 +93,5 @@ Then run command below in C:\xampp\htdocs\i4ware_SDK\login-form on Windows Power
 To run and/or start front-end you can just run command below on Windows PowerShell/CMD/Terminal.
 
 `npm start`
+
+[i4ware SDK Fact Sheet as PDF](https://www.i4ware.fi/wp-content/uploads/2023/12/i4ware_-_SDK_Specification_i4ware_-_SDK_-_Fact_Shee.pdf)
