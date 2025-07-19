@@ -23,8 +23,6 @@
 
 ### 🎬 Video: OpenAI Chat
 
-[![Watch video on YouTube](https://img.youtube.com/vi/nHHzJ0hhgvo/0.jpg)](https://www.youtube.com/watch?v=nHHzJ0hhgvo)
-
 * Message buffering
 * ROHTO Prompt Engineering
 * Text-to-Speech
@@ -32,3 +30,5 @@
 * Multi-user Real-Time Chat with typing indicators
 * Ask from AI to generate text and generate image by AI
 * Download message in MS Office Word
+
+[![Watch video on YouTube](https://img.youtube.com/vi/nHHzJ0hhgvo/0.jpg)](https://www.youtube.com/watch?v=nHHzJ0hhgvo)
