@@ -27,6 +27,10 @@ Designed for rapid development, high customizability, and scalability, i4ware SD
 
 [![Watch video on YouTube](https://img.youtube.com/vi/7KLhGE6IuJ4/0.jpg)](https://www.youtube.com/watch?v=7KLhGE6IuJ4)
 
+### 🎬 Video: 3D Models
+
+[![Watch video on YouTube](https://img.youtube.com/vi/VAJLZIgMLYg/0.jpg)](https://www.youtube.com/watch?v=VAJLZIgMLYg)
+
 ### 🎬 Video: Gallery for Videos and Photos
 
 * Webcam Capture Photos and Vidoes
