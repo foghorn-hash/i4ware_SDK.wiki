@@ -13,3 +13,7 @@
 ### 🎬 Video: Gallery for Videos and Photos
 
 [![Watch video on YouTube](https://img.youtube.com/vi/QTHLFQux3CQ/0.jpg)](https://www.youtube.com/watch?v=QTHLFQux3CQ)
+
+### 🎬 Video: OpenAI Chat
+
+[![Watch video on YouTube](https://img.youtube.com/vi/nHHzJ0hhgvo/0.jpg)](https://www.youtube.com/watch?v=nHHzJ0hhgvo)
