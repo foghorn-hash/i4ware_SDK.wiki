@@ -46,3 +46,8 @@ Designed for rapid development, high customizability, and scalability, i4ware SD
 * Download message in MS Office Word
 
 [![Watch video on YouTube](https://img.youtube.com/vi/nHHzJ0hhgvo/0.jpg)](https://www.youtube.com/watch?v=nHHzJ0hhgvo)
+
+### 🎬 Video: Users, Roles, Domains and Settings
+
+[![Watch video on YouTube](https://img.youtube.com/vi/oi0Veedn62o/0.jpg)](https://www.youtube.com/watch?v=oi0Veedn62o)
+
