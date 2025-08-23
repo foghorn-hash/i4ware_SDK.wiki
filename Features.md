@@ -66,6 +66,7 @@ Designed for rapid development, high customizability, and scalability, i4ware SD
 * Multi-user Real-Time Chat with typing indicators
 * Ask from AI to generate text and generate image by AI
 * Download message in MS Office Word
+* AI based PDF analyzer
 
 [![Watch video on YouTube](https://img.youtube.com/vi/nHHzJ0hhgvo/0.jpg)](https://www.youtube.com/watch?v=nHHzJ0hhgvo)
 
