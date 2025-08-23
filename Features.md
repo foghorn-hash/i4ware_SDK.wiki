@@ -51,7 +51,7 @@ Designed for rapid development, high customizability, and scalability, i4ware SD
 
 ### 🎬 Video: Gallery for Videos and Photos
 
-* Webcam Capture Photos and Vidoes
+* Webcam Capture Photos and Videos
 * Delete Videos and Photos
 * Upload Vidoes and Photos from local hard disk
 
