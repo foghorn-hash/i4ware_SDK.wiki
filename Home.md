@@ -105,6 +105,15 @@ conda config --env --set channel_priority strict`
 
 `conda install -y meshio trimesh -c conda-forge`
 
+laravel_root/
+ ├── storage/
+ │   └── app/
+ │       └── public/
+ │           ├── stl-files/
+ │           └── stl-screenshots/
+ └── python-scripts/
+      └── hypercar.py   ← your script
+
 ## Install Front-end
 
 Go to folder C:\xampp\htdocs\i4ware_SDK\login-form.
