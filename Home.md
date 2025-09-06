@@ -81,11 +81,29 @@ Then run commands below in C:\xampp\htdocs\i4ware_SDK\saas-app folder on Windows
 ### Install Miniconda and Pyhton for 3D file generator
 
 `sudo apt update
+sudo apt install -y wget bzip2 build-essential`
+
+`wget https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh
+bash Miniconda3-latest-Linux-x86_64.sh -b -p "$HOME/miniconda3"`
+
+`eval "$($HOME/miniconda3/bin/conda shell.bash hook)"
+conda init`
+
+`sudo apt update
 sudo apt install -y \
     freeglut3-dev libglu1-mesa-dev \
     libfreetype6-dev libx11-dev libxext-dev libxi-dev \
     libtbb-dev libgl1-mesa-dev libgl2ps-dev \
     cmake build-essential`
+
+`conda create -n cad python=3.10 -y
+conda activate cad
+conda config --env --add channels conda-forge
+conda config --env --set channel_priority strict`
+
+`conda install -y pythonocc-core=7.7.0 pyopengl pillow -c conda-forge`
+
+`conda install -y meshio trimesh -c conda-forge`
 
 ## Install Front-end
 
