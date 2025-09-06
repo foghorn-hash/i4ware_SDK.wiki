@@ -78,7 +78,7 @@ Then run commands below in C:\xampp\htdocs\i4ware_SDK\saas-app folder on Windows
 
 `php artisan storage:link`
 
-### Install Miniconda and Pyhton for 3D file generator
+### Install Miniconda and Pyhton for 3D file generator on Ubuntu
 
 `sudo apt update
 sudo apt install -y wget bzip2 build-essential`
