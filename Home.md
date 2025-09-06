@@ -105,6 +105,8 @@ conda config --env --set channel_priority strict`
 
 `conda install -y meshio trimesh -c conda-forge`
 
+https://www.anaconda.com/
+
 ## Install Front-end
 
 Go to folder C:\xampp\htdocs\i4ware_SDK\login-form.
