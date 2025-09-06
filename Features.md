@@ -74,3 +74,7 @@ Designed for rapid development, high customizability, and scalability, i4ware SD
 
 [![Watch video on YouTube](https://img.youtube.com/vi/oi0Veedn62o/0.jpg)](https://www.youtube.com/watch?v=oi0Veedn62o)
 
+
+### 🎬 Video: Pyhton 3D spaceship generator 
+
+[![Watch video on YouTube](https://img.youtube.com/vi/V3joFXiar88/0.jpg)](https://www.youtube.com/watch?v=V3joFXiar88)
