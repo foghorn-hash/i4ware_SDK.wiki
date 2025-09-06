@@ -78,6 +78,15 @@ Then run commands below in C:\xampp\htdocs\i4ware_SDK\saas-app folder on Windows
 
 `php artisan storage:link`
 
+### Install Miniconda and Pyhton for 3D file generator
+
+`sudo apt update
+sudo apt install -y \
+    freeglut3-dev libglu1-mesa-dev \
+    libfreetype6-dev libx11-dev libxext-dev libxi-dev \
+    libtbb-dev libgl1-mesa-dev libgl2ps-dev \
+    cmake build-essential`
+
 ## Install Front-end
 
 Go to folder C:\xampp\htdocs\i4ware_SDK\login-form.
