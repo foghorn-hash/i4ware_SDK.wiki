@@ -8,7 +8,7 @@ Please install a XAMPP with PHP 8.2.+ from address below:
 
 [https://www.apachefriends.org/download.html](https://www.apachefriends.org/download.html) 
 
-**Important! Laravel 9 do not work with PHP 7 and or 8.1.**
+**Important! Laravel 12 do not work with PHP 7 and or 8.1.**
 
 Before you run composer install command in Windows PowerShell/CMD/Terminal you need to enable various PHP extension in php.ini file in folder C:\xampp\php.
 
