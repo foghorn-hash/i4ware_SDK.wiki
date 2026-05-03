@@ -285,3 +285,278 @@ C:\xampp\tomcat\webapps\java-app.war
 Browser URL:
 
 http://localhost:8080/java-app/
+
+## Jenkins CI/CD Configuration for saas-app
+
+This guide explains how to configure Jenkins CI/CD for the `saas-app` Laravel project.
+
+Repository path:
+
+```text
+https://github.com/foghorn-hash/i4ware_SDK/tree/main/saas-app
+
+The project is a Laravel application with Composer dependencies, PHPUnit tests, Laravel Mix frontend assets, and queue-based functionality.
+
+Requirements
+
+Install the following on the Jenkins server:
+
+Jenkins
+Git
+PHP 8.1 or newer
+Composer
+Node.js and npm
+MySQL or another supported database
+Java, required by Jenkins
+Web server such as Apache or Nginx
+
+The project currently requires PHP ^8.1 and Laravel Framework ^12.0 in composer.json. The frontend build uses Laravel Mix through npm scripts in package.json.
+
+Recommended Jenkins Plugins
+
+Install these Jenkins plugins:
+
+Git plugin
+Pipeline plugin
+GitHub Integration plugin
+Credentials Binding plugin
+Workspace Cleanup plugin
+JUnit plugin
+HTML Publisher plugin
+
+Optional plugins:
+
+Warnings Next Generation
+JaCoCo or coverage plugin
+SSH Agent plugin
+Jenkins Job Setup
+
+Create a new Jenkins job:
+
+New Item → Pipeline → i4ware-sdk-saas-app
+
+Then configure:
+
+Pipeline definition: Pipeline script from SCM
+SCM: Git
+Repository URL: https://github.com/foghorn-hash/i4ware_SDK.git
+Branch: main
+Script Path: saas-app/Jenkinsfile
+Environment File
+
+Create a Jenkins credential for the Laravel .env file.
+
+Example .env values:
+
+APP_NAME=i4ware_SDK
+APP_ENV=testing
+APP_KEY=
+APP_DEBUG=true
+APP_URL=http://localhost
+
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=i4ware_test
+DB_USERNAME=jenkins
+DB_PASSWORD=secret
+
+QUEUE_CONNECTION=database
+CACHE_STORE=file
+SESSION_DRIVER=file
+
+Laravel queues must be configured because video compression requires queue support.
+
+Example Jenkinsfile
+
+Create this file:
+
+saas-app/Jenkinsfile
+
+Content:
+
+pipeline {
+    agent any
+
+    options {
+        timestamps()
+        disableConcurrentBuilds()
+    }
+
+    environment {
+        APP_ENV = 'testing'
+        COMPOSER_ALLOW_SUPERUSER = '1'
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+
+        stage('Prepare Workspace') {
+            steps {
+                dir('saas-app') {
+                    sh 'cp .env.example .env || true'
+                }
+            }
+        }
+
+        stage('Install PHP Dependencies') {
+            steps {
+                dir('saas-app') {
+                    sh 'composer install --no-interaction --prefer-dist --optimize-autoloader'
+                }
+            }
+        }
+
+        stage('Install Node Dependencies') {
+            steps {
+                dir('saas-app') {
+                    sh 'npm install'
+                }
+            }
+        }
+
+        stage('Build Frontend Assets') {
+            steps {
+                dir('saas-app') {
+                    sh 'npm run production'
+                }
+            }
+        }
+
+        stage('Laravel Setup') {
+            steps {
+                dir('saas-app') {
+                    sh 'php artisan key:generate --force'
+                    sh 'php artisan config:clear'
+                    sh 'php artisan cache:clear'
+                    sh 'php artisan route:clear'
+                    sh 'php artisan view:clear'
+                }
+            }
+        }
+
+        stage('Database Migration') {
+            steps {
+                dir('saas-app') {
+                    sh 'php artisan migrate --force'
+                }
+            }
+        }
+
+        stage('Run Tests') {
+            steps {
+                dir('saas-app') {
+                    sh './vendor/bin/phpunit --log-junit build/phpunit.xml'
+                }
+            }
+            post {
+                always {
+                    junit 'saas-app/build/phpunit.xml'
+                }
+            }
+        }
+
+        stage('Generate Documentation') {
+            steps {
+                dir('saas-app') {
+                    sh 'mkdir -p build/docs'
+                    sh 'php artisan route:list > build/docs/routes.txt'
+                    sh 'php artisan about > build/docs/laravel-about.txt || true'
+                }
+            }
+        }
+
+        stage('Archive Build Artifacts') {
+            steps {
+                archiveArtifacts artifacts: 'saas-app/build/**/*', fingerprint: true
+            }
+        }
+    }
+
+    post {
+        always {
+            cleanWs()
+        }
+
+        success {
+            echo 'Jenkins build completed successfully.'
+        }
+
+        failure {
+            echo 'Jenkins build failed.'
+        }
+    }
+}
+GitHub Webhook
+
+In GitHub, open:
+
+Repository → Settings → Webhooks → Add webhook
+
+Use:
+
+Payload URL: https://your-jenkins-domain/github-webhook/
+Content type: application/json
+Events: Just the push event
+
+Then in Jenkins job settings, enable:
+
+GitHub hook trigger for GITScm polling
+Deployment Step
+
+For production deployment, add a deployment stage after successful tests.
+
+Example:
+
+stage('Deploy') {
+    when {
+        branch 'main'
+    }
+    steps {
+        sh '''
+            echo "Deploy application here"
+            # rsync, SSH deploy, Docker deploy, or cloud deployment
+        '''
+    }
+}
+Queue Worker
+
+Because the application uses queue-based processing, configure a queue worker on the server.
+
+Example Supervisor configuration:
+
+[program:i4ware-saas-queue]
+process_name=%(program_name)s_%(process_num)02d
+command=php /var/www/i4ware_SDK/saas-app/artisan queue:work --sleep=3 --tries=3 --timeout=120
+autostart=true
+autorestart=true
+user=www-data
+numprocs=1
+redirect_stderr=true
+stdout_logfile=/var/www/i4ware_SDK/saas-app/storage/logs/queue.log
+
+Then run:
+
+sudo supervisorctl reread
+sudo supervisorctl update
+sudo supervisorctl start i4ware-saas-queue:*
+Optional Documentation Automation
+
+This Jenkins setup can also be extended to generate technical documentation automatically.
+
+Possible outputs:
+
+Laravel route documentation
+PHPUnit reports
+HTML build reports
+API documentation
+UML diagrams
+Extra Javadoc-style documentation report
+
+This makes the project an example of how to build and document a Jenkins CI/CD pipeline for a Laravel SaaS application.
+
+::contentReference[oaicite:1]{index=1}
