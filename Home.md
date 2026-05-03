@@ -123,6 +123,96 @@ To run and/or start front-end you can just run command below on Windows PowerShe
 
 `npm start`
 
+Tomcat in XAMPP usually fails because Java is missing, JAVA_HOME is wrong, or ports are already used.
+
+1. Install Java JDK
+
+Install Java JDK, not only JRE.
+
+Recommended:
+
+Eclipse Temurin JDK 17
+
+After install, check:
+
+java -version
+javac -version
+
+Both should work.
+
+2. Set JAVA_HOME
+
+On Windows:
+
+Control Panel → System → Advanced system settings → Environment Variables
+
+Add system variable:
+
+JAVA_HOME=C:\Program Files\Eclipse Adoptium\jdk-17.x.x
+
+Then add to Path:
+
+%JAVA_HOME%\bin
+
+Restart XAMPP Control Panel.
+
+3. Check Tomcat ports
+
+Tomcat usually uses:
+
+8080
+8005
+8009
+
+Check if they are busy:
+
+netstat -ano | findstr :8080
+netstat -ano | findstr :8005
+netstat -ano | findstr :8009
+
+If something uses them, either stop that process or change Tomcat ports.
+
+4. Change Tomcat ports in XAMPP
+
+Open:
+
+xampp\tomcat\conf\server.xml
+
+Change these if needed:
+
+<Server port="8005" shutdown="SHUTDOWN">
+<Connector port="8080" protocol="HTTP/1.1">
+<Connector protocol="AJP/1.3" port="8009">
+
+Example safe changes:
+
+<Server port="8006" shutdown="SHUTDOWN">
+<Connector port="8081" protocol="HTTP/1.1">
+<Connector protocol="AJP/1.3" port="8010">
+
+Then restart XAMPP and start Tomcat.
+
+5. Check logs
+
+Open:
+
+xampp\tomcat\logs\catalina.log
+
+or:
+
+xampp\tomcat\logs\localhost.log
+
+The exact error is usually there.
+
+6. Start XAMPP as Administrator
+
+Right-click:
+
+xampp-control.exe → Run as administrator
+Most likely fix
+
+Install JDK 17, set JAVA_HOME, restart XAMPP, and make sure port 8080 is free.
+
 Yes. In XAMPP, put Java/Tomcat source here:
 
 C:\xampp\tomcat\webapps\
