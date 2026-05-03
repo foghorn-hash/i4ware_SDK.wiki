@@ -288,15 +288,19 @@ http://localhost:8080/java-app/
 
 ## Jenkins CI/CD Configuration for saas-app
 
-This guide explains how to configure Jenkins CI/CD for the `saas-app` Laravel project.
+Jenkins CI/CD Configuration for saas-app
 
-Repository path:
+This guide explains how to configure Jenkins CI/CD for the saas-app Laravel project.
 
-```text
+Repository
 https://github.com/foghorn-hash/i4ware_SDK/tree/main/saas-app
 
-The project is a Laravel application with Composer dependencies, PHPUnit tests, Laravel Mix frontend assets, and queue-based functionality.
+The project is a Laravel application with:
 
+Composer dependencies
+PHPUnit tests
+Laravel Mix frontend assets
+Queue-based functionality
 Requirements
 
 Install the following on the Jenkins server:
@@ -307,14 +311,19 @@ PHP 8.1 or newer
 Composer
 Node.js and npm
 MySQL or another supported database
-Java, required by Jenkins
+Java (required by Jenkins)
 Web server such as Apache or Nginx
 
-The project currently requires PHP ^8.1 and Laravel Framework ^12.0 in composer.json. The frontend build uses Laravel Mix through npm scripts in package.json.
+Project requirements:
+
+PHP ^8.1
+Laravel Framework ^12.0
+
+Frontend build uses Laravel Mix via npm scripts.
 
 Recommended Jenkins Plugins
 
-Install these Jenkins plugins:
+Install:
 
 Git plugin
 Pipeline plugin
@@ -324,29 +333,29 @@ Workspace Cleanup plugin
 JUnit plugin
 HTML Publisher plugin
 
-Optional plugins:
+Optional:
 
 Warnings Next Generation
 JaCoCo or coverage plugin
 SSH Agent plugin
 Jenkins Job Setup
 
-Create a new Jenkins job:
+Create a new job:
 
 New Item → Pipeline → i4ware-sdk-saas-app
 
-Then configure:
+Configure:
 
 Pipeline definition: Pipeline script from SCM
 SCM: Git
 Repository URL: https://github.com/foghorn-hash/i4ware_SDK.git
 Branch: main
 Script Path: saas-app/Jenkinsfile
-Environment File
+Environment Configuration
 
-Create a Jenkins credential for the Laravel .env file.
+Create a Jenkins credential for the .env file.
 
-Example .env values:
+Example:
 
 APP_NAME=i4ware_SDK
 APP_ENV=testing
@@ -365,16 +374,13 @@ QUEUE_CONNECTION=database
 CACHE_STORE=file
 SESSION_DRIVER=file
 
-Laravel queues must be configured because video compression requires queue support.
+Queues must be configured because features such as video processing depend on them.
 
-Example Jenkinsfile
+Jenkinsfile
 
-Create this file:
+Create:
 
 saas-app/Jenkinsfile
-
-Content:
-
 pipeline {
     agent any
 
@@ -493,24 +499,22 @@ pipeline {
 }
 GitHub Webhook
 
-In GitHub, open:
+In GitHub:
 
 Repository → Settings → Webhooks → Add webhook
 
-Use:
+Settings:
 
 Payload URL: https://your-jenkins-domain/github-webhook/
 Content type: application/json
 Events: Just the push event
 
-Then in Jenkins job settings, enable:
+In Jenkins, enable:
 
 GitHub hook trigger for GITScm polling
-Deployment Step
+Deployment
 
-For production deployment, add a deployment stage after successful tests.
-
-Example:
+Add a deployment stage:
 
 stage('Deploy') {
     when {
@@ -519,13 +523,11 @@ stage('Deploy') {
     steps {
         sh '''
             echo "Deploy application here"
-            # rsync, SSH deploy, Docker deploy, or cloud deployment
+            # rsync, SSH, Docker, or cloud deployment
         '''
     }
 }
-Queue Worker
-
-Because the application uses queue-based processing, configure a queue worker on the server.
+Queue Worker Setup
 
 Example Supervisor configuration:
 
@@ -539,24 +541,21 @@ numprocs=1
 redirect_stderr=true
 stdout_logfile=/var/www/i4ware_SDK/saas-app/storage/logs/queue.log
 
-Then run:
+Run:
 
 sudo supervisorctl reread
 sudo supervisorctl update
 sudo supervisorctl start i4ware-saas-queue:*
 Optional Documentation Automation
 
-This Jenkins setup can also be extended to generate technical documentation automatically.
-
-Possible outputs:
+This pipeline can generate:
 
 Laravel route documentation
 PHPUnit reports
 HTML build reports
 API documentation
 UML diagrams
-Extra Javadoc-style documentation report
+Javadoc-style documentation
+Summary
 
-This makes the project an example of how to build and document a Jenkins CI/CD pipeline for a Laravel SaaS application.
-
-::contentReference[oaicite:1]{index=1}
+This setup provides a complete Jenkins CI/CD pipeline for a Laravel SaaS application, including build, test, documentation, and deployment capabilities.
