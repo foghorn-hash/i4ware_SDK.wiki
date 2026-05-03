@@ -122,3 +122,76 @@ Then run command below in C:\xampp\htdocs\i4ware_SDK\login-form on Windows Power
 To run and/or start front-end you can just run command below on Windows PowerShell/CMD/Terminal.
 
 `npm start`
+
+Yes. In XAMPP, put Java/Tomcat source here:
+
+C:\xampp\tomcat\webapps\
+
+Recommended structure for GitHub:
+
+i4ware_SDK/
+  java-app/
+    src/
+      main/
+        java/
+        webapp/
+          WEB-INF/
+            web.xml
+    pom.xml
+    README.md
+
+For XAMPP Tomcat deployment, build a .war file:
+
+mvn clean package
+
+Then copy:
+
+java-app/target/java-app.war
+
+to:
+
+C:\xampp\tomcat\webapps\
+
+Tomcat will auto-deploy it as:
+
+http://localhost:8080/java-app/
+Simple GitHub setup
+cd C:\xampp\htdocs\i4ware_SDK
+mkdir java-app
+cd java-app
+git init
+
+Better: clone your existing SDK repo first:
+
+cd C:\xampp\htdocs
+git clone https://github.com/foghorn-hash/i4ware_SDK.git
+cd i4ware_SDK
+mkdir java-app
+
+Then create Java project:
+
+cd java-app
+mvn archetype:generate ^
+  -DgroupId=fi.i4ware.sdk ^
+  -DartifactId=java-app ^
+  -DarchetypeArtifactId=maven-archetype-webapp ^
+  -DinteractiveMode=false
+
+Commit to GitHub:
+
+git add java-app
+git commit -m "Add Java web application for Tomcat"
+git push origin main
+Best location summary
+
+Source code:
+
+C:\xampp\htdocs\i4ware_SDK\java-app
+
+Compiled WAR deployment:
+
+C:\xampp\tomcat\webapps\java-app.war
+
+Browser URL:
+
+http://localhost:8080/java-app/
