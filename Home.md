@@ -179,10 +179,10 @@ APP_IS_HOUSE_USE=false
 
 ---
 
-# APP_ASSET_URL=http://localhost/saas-app/public/storage
+# APP_ASSET_URL=http://localhost/i4ware_SDK/saas-app/public/storage
 
 ```env
-APP_ASSET_URL=http://localhost/saas-app/public/storage
+APP_ASSET_URL=http://localhost/i4ware_SDK/saas-app/public/storage
 ```
 
 This variable defines the base URL for public assets and storage files.
@@ -206,7 +206,7 @@ Storage::url('file.pdf')
 Development example:
 
 ```env
-APP_ASSET_URL=http://localhost/saas-app/public/storage
+APP_ASSET_URL=http://localhost/i4ware_SDK/saas-app/public/storage
 ```
 
 Production example:
