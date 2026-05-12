@@ -1490,3 +1490,381 @@ This setup provides:
 - Queue workers
 - Cron jobs
 - Secure production configuration
+
+# Install Miniconda for Python 3D Generator (Production)
+
+The Python 3D generator requires Miniconda and CAD-related Python packages.
+
+Install Miniconda on both:
+
+- Ubuntu Server LTS
+- RHEL / Rocky Linux / AlmaLinux
+
+---
+
+# Ubuntu Server LTS — Miniconda Installation
+
+Install required packages:
+
+```bash
+sudo apt update
+
+sudo apt install -y \
+wget \
+bzip2 \
+build-essential
+```
+
+Download Miniconda:
+
+```bash
+cd /tmp
+
+wget https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh
+```
+
+Install Miniconda:
+
+```bash
+bash Miniconda3-latest-Linux-x86_64.sh -b -p "/opt/miniconda3"
+```
+
+Set permissions:
+
+```bash
+sudo chown -R www-data:www-data /opt/miniconda3
+```
+
+Initialize Conda:
+
+```bash
+eval "$(/opt/miniconda3/bin/conda shell.bash hook)"
+
+conda init
+```
+
+Reload shell:
+
+```bash
+source ~/.bashrc
+```
+
+---
+
+# Install CAD / OpenGL Dependencies
+
+Ubuntu packages:
+
+```bash
+sudo apt install -y \
+freeglut3-dev \
+libglu1-mesa-dev \
+libfreetype6-dev \
+libx11-dev \
+libxext-dev \
+libxi-dev \
+libtbb-dev \
+libgl1-mesa-dev \
+libgl2ps-dev \
+cmake \
+build-essential
+```
+
+---
+
+# Create Python CAD Environment
+
+Create Conda environment:
+
+```bash
+conda create -n cad python=3.10 -y
+```
+
+Activate environment:
+
+```bash
+conda activate cad
+```
+
+Configure Conda Forge:
+
+```bash
+conda config --env --add channels conda-forge
+
+conda config --env --set channel_priority strict
+```
+
+---
+
+# Install Python CAD Packages
+
+Install OpenCascade and OpenGL support:
+
+```bash
+conda install -y \
+pythonocc-core=7.7.0 \
+pyopengl \
+pillow \
+-c conda-forge
+```
+
+Install mesh tools:
+
+```bash
+conda install -y \
+meshio \
+trimesh \
+-c conda-forge
+```
+
+---
+
+# Verify Installation
+
+Activate environment:
+
+```bash
+conda activate cad
+```
+
+Test Python:
+
+```bash
+python --version
+```
+
+Test CAD package:
+
+```bash
+python -c "import OCC"
+```
+
+---
+
+# RHEL / Rocky Linux / AlmaLinux — Miniconda Installation
+
+Install dependencies:
+
+```bash
+sudo dnf install -y \
+wget \
+bzip2 \
+gcc \
+gcc-c++ \
+make
+```
+
+Download Miniconda:
+
+```bash
+cd /tmp
+
+wget https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh
+```
+
+Install:
+
+```bash
+bash Miniconda3-latest-Linux-x86_64.sh -b -p "/opt/miniconda3"
+```
+
+Set permissions:
+
+```bash
+sudo chown -R apache:apache /opt/miniconda3
+```
+
+Initialize Conda:
+
+```bash
+eval "$(/opt/miniconda3/bin/conda shell.bash hook)"
+
+conda init
+```
+
+Reload shell:
+
+```bash
+source ~/.bashrc
+```
+
+---
+
+# Install OpenGL / CAD Dependencies on RHEL
+
+```bash
+sudo dnf install -y \
+mesa-libGLU-devel \
+freeglut-devel \
+freetype-devel \
+libX11-devel \
+libXext-devel \
+libXi-devel \
+tbb-devel \
+mesa-libGL-devel \
+cmake \
+gcc \
+gcc-c++
+```
+
+---
+
+# Create CAD Environment on RHEL
+
+```bash
+conda create -n cad python=3.10 -y
+
+conda activate cad
+```
+
+Configure Conda Forge:
+
+```bash
+conda config --env --add channels conda-forge
+
+conda config --env --set channel_priority strict
+```
+
+Install CAD packages:
+
+```bash
+conda install -y \
+pythonocc-core=7.7.0 \
+pyopengl \
+pillow \
+-c conda-forge
+```
+
+Install mesh tools:
+
+```bash
+conda install -y \
+meshio \
+trimesh \
+-c conda-forge
+```
+
+---
+
+# Configure Laravel / Apache Production Environment
+
+If Laravel queue workers or Apache need Conda access:
+
+Add Conda binaries to system PATH.
+
+Ubuntu:
+
+```bash
+echo 'export PATH="/opt/miniconda3/bin:$PATH"' | sudo tee /etc/profile.d/miniconda.sh
+```
+
+RHEL:
+
+```bash
+echo 'export PATH="/opt/miniconda3/bin:$PATH"' | sudo tee /etc/profile.d/miniconda.sh
+```
+
+Reload profile:
+
+```bash
+source /etc/profile.d/miniconda.sh
+```
+
+Verify:
+
+```bash
+conda --version
+```
+
+---
+
+# Queue Worker Example with Conda Environment
+
+Example Supervisor configuration:
+
+```ini
+[program:i4ware-worker]
+
+process_name=%(program_name)s_%(process_num)02d
+
+directory=/var/www/i4ware_SDK/saas-app
+
+command=/bin/bash -c 'source /opt/miniconda3/etc/profile.d/conda.sh && conda activate cad && php artisan queue:work --sleep=3 --tries=3 --timeout=120'
+
+autostart=true
+
+autorestart=true
+
+user=www-data
+
+numprocs=1
+
+redirect_stderr=true
+
+stdout_logfile=/var/www/i4ware_SDK/saas-app/storage/logs/queue.log
+```
+
+Reload Supervisor:
+
+```bash
+sudo supervisorctl reread
+
+sudo supervisorctl update
+
+sudo supervisorctl restart i4ware-worker:*
+```
+
+---
+
+# Production Deployment Workflow with Miniconda
+
+After Git merge to `main`:
+
+```bash
+cd /var/www/i4ware_SDK
+
+git pull origin main
+```
+
+Rebuild React front-end:
+
+```bash
+cd /var/www/i4ware_SDK/login-form
+
+npm install --legacy-peer-deps
+
+npm run build
+```
+
+Update Laravel:
+
+```bash
+cd /var/www/i4ware_SDK/saas-app
+
+composer install --no-dev --optimize-autoloader
+
+php artisan migrate --force
+
+php artisan optimize
+```
+
+Restart queue workers:
+
+```bash
+sudo supervisorctl restart all
+```
+
+---
+
+# Summary
+
+This setup provides:
+
+- Miniconda production installation
+- Python 3D generator support
+- OpenCascade CAD environment
+- Mesh processing tools
+- Conda integration with Laravel queue workers
+- Ubuntu Server production support
+- RHEL / Rocky / AlmaLinux support
+- Production-ready Python CAD environment
