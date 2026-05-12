@@ -156,6 +156,286 @@ php artisan storage:link
 
 ---
 
+# Install Miniconda and Python 3D Generator Environment on Windows 11 Home
+
+This guide explains how to install:
+
+- Miniconda
+- Python 3D CAD environment
+- OpenCascade Python libraries
+- Mesh processing libraries
+
+Required for:
+
+- Python 3D generator
+- CAD generation
+- Mesh processing
+- OpenGL rendering
+
+---
+
+# Download Miniconda
+
+Download Miniconda for Windows:
+
+https://www.anaconda.com/download/success
+
+Recommended installer:
+
+```text
+Miniconda3 Windows 64-bit
+```
+
+---
+
+# Install Miniconda
+
+Run installer as Administrator.
+
+Recommended installation path:
+
+```text
+C:\Miniconda3
+```
+
+Recommended options:
+
+- Install for:
+  - All Users
+- Add Miniconda to PATH:
+  - Enabled
+- Register Miniconda as system Python:
+  - Enabled
+
+Finish installation.
+
+---
+
+# Verify Installation
+
+Open:
+
+```text
+Windows PowerShell
+```
+
+Check:
+
+```bash
+conda --version
+```
+
+Check Python:
+
+```bash
+python --version
+```
+
+---
+
+# Create Python CAD Environment
+
+Create Conda environment:
+
+```bash
+conda create -n cad python=3.10 -y
+```
+
+Activate environment:
+
+```bash
+conda activate cad
+```
+
+---
+
+# Configure Conda Forge
+
+Add Conda Forge channel:
+
+```bash
+conda config --env --add channels conda-forge
+```
+
+Set strict channel priority:
+
+```bash
+conda config --env --set channel_priority strict
+```
+
+---
+
+# Install Python CAD Packages
+
+Install OpenCascade and OpenGL support:
+
+```bash
+conda install -y pythonocc-core=7.7.0 pyopengl pillow -c conda-forge
+```
+
+Install mesh processing libraries:
+
+```bash
+conda install -y meshio trimesh -c conda-forge
+```
+
+---
+
+# Verify CAD Environment
+
+Activate environment:
+
+```bash
+conda activate cad
+```
+
+Test Python:
+
+```bash
+python --version
+```
+
+Test OpenCascade:
+
+```bash
+python -c "import OCC"
+```
+
+If no errors appear, installation is successful.
+
+---
+
+# Install Visual C++ Runtime
+
+Some Python CAD packages require Visual C++ Redistributable.
+
+Download:
+
+https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist
+
+Install:
+
+```text
+Microsoft Visual C++ Redistributable for Visual Studio 2015-2022
+```
+
+Restart Windows after installation.
+
+---
+
+# Recommended Folder Structure
+
+Recommended development structure:
+
+```text
+C:\xampp\htdocs\i4ware_SDK\
+```
+
+Example:
+
+```text
+C:\xampp\htdocs\i4ware_SDK\saas-app
+C:\xampp\htdocs\i4ware_SDK\login-form
+```
+
+---
+
+# Running Python CAD Scripts
+
+Activate CAD environment before running scripts:
+
+```bash
+conda activate cad
+```
+
+Run Python script:
+
+```bash
+python your_script.py
+```
+
+---
+
+# Using Conda with Laravel Queue Workers
+
+If Laravel executes Python scripts:
+
+Example Laravel command:
+
+```php
+$command = 'conda activate cad && python script.py';
+```
+
+Recommended Windows batch wrapper:
+
+Create:
+
+```text
+run-python.bat
+```
+
+Example:
+
+```bat
+@echo off
+
+CALL C:\Miniconda3\Scripts\activate.bat cad
+
+python %*
+```
+
+Example Laravel usage:
+
+```php
+exec('run-python.bat generator.py');
+```
+
+---
+
+# Updating CAD Packages
+
+Activate environment:
+
+```bash
+conda activate cad
+```
+
+Update packages:
+
+```bash
+conda update --all -y
+```
+
+---
+
+# Remove CAD Environment
+
+List environments:
+
+```bash
+conda env list
+```
+
+Remove environment:
+
+```bash
+conda remove -n cad --all -y
+```
+
+---
+
+# Summary
+
+This setup provides:
+
+- Windows 11 Home Miniconda installation
+- Python 3D generator support
+- OpenCascade CAD environment
+- Mesh processing libraries
+- OpenGL support
+- Laravel integration support
+- Conda-based isolated Python environment
+
 # Install Miniconda and Python for 3D File Generator on Ubuntu
 
 Install dependencies:
