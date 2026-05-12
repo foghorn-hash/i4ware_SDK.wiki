@@ -139,6 +139,233 @@ https://openai.com/api/
 
 https://pusher.com/
 
+# Laravel Environment Variable Explanations
+
+## APP_IS_HOUSE_USE=false
+
+```env
+APP_IS_HOUSE_USE=false
+```
+
+This variable is used as a custom application flag.
+
+Purpose:
+
+- Enables or disables internal/private "house use" features
+- Can be used to restrict functionality to internal company usage
+- Can hide customer-facing features during development or testing
+- Useful for staging/demo/internal environments
+
+Example usage in Laravel:
+
+```php
+if (env('APP_IS_HOUSE_USE')) {
+    // Internal company-only functionality
+}
+```
+
+Typical values:
+
+| Value | Meaning |
+|---|---|
+| `true` | Internal/private/company-only mode enabled |
+| `false` | Public/customer mode enabled |
+
+Recommended production value:
+
+```env
+APP_IS_HOUSE_USE=false
+```
+
+---
+
+# APP_ASSET_URL=http://localhost/saas-app/public/storage
+
+```env
+APP_ASSET_URL=http://localhost/saas-app/public/storage
+```
+
+This variable defines the base URL for public assets and storage files.
+
+Used for:
+
+- Uploaded images
+- Videos
+- PDF files
+- Storage files
+- CDN URLs
+- Asset generation
+
+Typical Laravel usage:
+
+```php
+asset('image.png')
+Storage::url('file.pdf')
+```
+
+Development example:
+
+```env
+APP_ASSET_URL=http://localhost/saas-app/public/storage
+```
+
+Production example:
+
+```env
+APP_ASSET_URL=https://cdn.app.tld/storage
+```
+
+or:
+
+```env
+APP_ASSET_URL=https://backend.app.tld/storage
+```
+
+Important:
+
+Laravel storage symlink must exist:
+
+```bash
+php artisan storage:link
+```
+
+Which creates:
+
+```text
+public/storage -> storage/app/public
+```
+
+---
+
+# APP_NGROK_URL=
+
+```env
+APP_NGROK_URL=
+```
+
+This variable stores the public ngrok tunnel URL.
+
+Used for:
+
+- Mobile app testing
+- Webhook testing
+- External API callbacks
+- OpenAI webhook testing
+- Pusher/WebSocket testing
+- Temporary public development URLs
+
+Example:
+
+```env
+APP_NGROK_URL=https://abc123.ngrok-free.app
+```
+
+Example use case:
+
+Developer runs:
+
+```bash
+ngrok http 8000
+```
+
+Generated public URL:
+
+```text
+https://abc123.ngrok-free.app
+```
+
+Laravel application can then use:
+
+```php
+env('APP_NGROK_URL')
+```
+
+to generate public callback URLs.
+
+Common usage examples:
+
+- Stripe webhooks
+- PayPal callbacks
+- OpenAI integrations
+- Mobile app API testing
+- External OAuth testing
+
+Production servers usually leave this empty:
+
+```env
+APP_NGROK_URL=
+```
+
+---
+
+# APP_RECAPTCHA_SECRET_KEY=
+
+```env
+APP_RECAPTCHA_SECRET_KEY=
+```
+
+This variable stores the Google reCAPTCHA secret key.
+
+Used for:
+
+- Spam prevention
+- Login protection
+- Contact forms
+- Registration forms
+- Bot detection
+- API abuse protection
+
+Google reCAPTCHA website:
+
+https://www.google.com/recaptcha/
+
+Two required keys exist:
+
+| Key | Purpose |
+|---|---|
+| Site Key | Public front-end key |
+| Secret Key | Private server-side validation key |
+
+Example:
+
+```env
+APP_RECAPTCHA_SECRET_KEY=YOUR_SECRET_KEY
+```
+
+Laravel validates reCAPTCHA token server-side.
+
+Typical validation request:
+
+```php
+$response = Http::post(
+    'https://www.google.com/recaptcha/api/siteverify',
+    [
+        'secret' => env('APP_RECAPTCHA_SECRET_KEY'),
+        'response' => $token,
+    ]
+);
+```
+
+Important:
+
+- Never expose secret key publicly
+- Never commit secret keys to GitHub
+- Keep `.env` private
+
+Recommended production usage:
+
+```env
+APP_RECAPTCHA_SECRET_KEY=REAL_SECRET_KEY
+```
+
+Development environment:
+
+```env
+APP_RECAPTCHA_SECRET_KEY=
+```
+
+or use Google test keys.
+
 Run commands inside:
 
 ```text
