@@ -656,8 +656,6 @@ Ubuntu Server 24.04 LTS
 
 # Server Requirements
 
-Recommended minimum server:
-
 | Component | Recommendation |
 |---|---|
 | CPU | 4 vCPU |
@@ -723,7 +721,6 @@ php8.2-intl \
 php8.2-soap \
 php8.2-sqlite3 \
 php8.2-opcache \
-php8.2-readline \
 libapache2-mod-php8.2
 ```
 
@@ -785,11 +782,11 @@ sudo mysql -u root -p
 ```
 
 ```sql
-CREATE DATABASE i4ware_erp CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE DATABASE i4ware_sdk CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 CREATE USER 'i4ware'@'localhost' IDENTIFIED BY 'CHANGE_THIS_PASSWORD';
 
-GRANT ALL PRIVILEGES ON i4ware_erp.* TO 'i4ware'@'localhost';
+GRANT ALL PRIVILEGES ON i4ware_sdk.* TO 'i4ware'@'localhost';
 
 FLUSH PRIVILEGES;
 EXIT;
@@ -797,11 +794,7 @@ EXIT;
 
 ---
 
-# Create Application Directory
-
-```bash
-sudo mkdir -p /var/www
-```
+# Clone Git Repository
 
 Go to web root:
 
@@ -812,15 +805,15 @@ cd /var/www
 Clone repository:
 
 ```bash
-sudo git clone https://github.com/foghorn-hash/i4ware_ERP.git
+sudo git clone https://github.com/foghorn-hash/i4ware_SDK.git
 ```
 
 Set permissions:
 
 ```bash
-sudo chown -R www-data:www-data /var/www/i4ware_ERP
+sudo chown -R www-data:www-data /var/www/i4ware_SDK
 
-sudo chmod -R 775 /var/www/i4ware_ERP
+sudo chmod -R 775 /var/www/i4ware_SDK
 ```
 
 ---
@@ -830,7 +823,7 @@ sudo chmod -R 775 /var/www/i4ware_ERP
 Go to Laravel application:
 
 ```bash
-cd /var/www/i4ware_ERP/saas-app
+cd /var/www/i4ware_SDK/saas-app
 ```
 
 Install dependencies:
@@ -854,7 +847,7 @@ nano .env
 Example:
 
 ```env
-APP_NAME=i4ware_ERP
+APP_NAME=i4ware_SDK
 APP_ENV=production
 APP_DEBUG=false
 APP_URL=https://backend.app.tld
@@ -862,7 +855,7 @@ APP_URL=https://backend.app.tld
 DB_CONNECTION=mysql
 DB_HOST=127.0.0.1
 DB_PORT=3306
-DB_DATABASE=i4ware_erp
+DB_DATABASE=i4ware_sdk
 DB_USERNAME=i4ware
 DB_PASSWORD=CHANGE_THIS_PASSWORD
 ```
@@ -885,13 +878,13 @@ Install Passport:
 php artisan passport:install
 ```
 
-Storage symlink:
+Create storage symlink:
 
 ```bash
 php artisan storage:link
 ```
 
-Optimize:
+Optimize Laravel:
 
 ```bash
 php artisan optimize
@@ -900,7 +893,7 @@ php artisan optimize
 Permissions:
 
 ```bash
-sudo chown -R www-data:www-data /var/www/i4ware_ERP/saas-app
+sudo chown -R www-data:www-data /var/www/i4ware_SDK/saas-app
 
 sudo chmod -R 775 storage bootstrap/cache
 ```
@@ -912,7 +905,7 @@ sudo chmod -R 775 storage bootstrap/cache
 Go to React application:
 
 ```bash
-cd /var/www/i4ware_ERP/login-form
+cd /var/www/i4ware_SDK/login-form
 ```
 
 Install dependencies:
@@ -930,14 +923,12 @@ npm run build
 Production build output:
 
 ```text
-/var/www/i4ware_ERP/login-form/build
+/var/www/i4ware_SDK/login-form/build
 ```
 
 ---
 
 # Configure Apache Modules
-
-Enable required modules:
 
 ```bash
 sudo a2enmod rewrite
@@ -956,9 +947,9 @@ sudo systemctl restart apache2
 
 ---
 
-# Create Apache VirtualHost for Front-end
+# Apache VirtualHost for Front-end
 
-Create file:
+Create:
 
 ```bash
 sudo nano /etc/apache2/sites-available/login.app.tld.conf
@@ -970,9 +961,9 @@ Configuration:
 <VirtualHost *:80>
     ServerName login.app.tld
 
-    DocumentRoot /var/www/i4ware_ERP/login-form/build
+    DocumentRoot /var/www/i4ware_SDK/login-form/build
 
-    <Directory /var/www/i4ware_ERP/login-form/build>
+    <Directory /var/www/i4ware_SDK/login-form/build>
         Options Indexes FollowSymLinks
         AllowOverride All
         Require all granted
@@ -989,9 +980,9 @@ Configuration:
 
 ---
 
-# Create Apache VirtualHost for Laravel Back-end
+# Apache VirtualHost for Laravel Back-end
 
-Create file:
+Create:
 
 ```bash
 sudo nano /etc/apache2/sites-available/backend.app.tld.conf
@@ -1003,9 +994,9 @@ Configuration:
 <VirtualHost *:80>
     ServerName backend.app.tld
 
-    DocumentRoot /var/www/i4ware_ERP/saas-app/public
+    DocumentRoot /var/www/i4ware_SDK/saas-app/public
 
-    <Directory /var/www/i4ware_ERP/saas-app/public>
+    <Directory /var/www/i4ware_SDK/saas-app/public>
         AllowOverride All
         Require all granted
     </Directory>
@@ -1045,13 +1036,13 @@ Install Certbot:
 sudo apt install -y certbot python3-certbot-apache
 ```
 
-Install DNS plugin example for Cloudflare:
+Install Cloudflare DNS plugin example:
 
 ```bash
 sudo apt install -y python3-certbot-dns-cloudflare
 ```
 
-Create Cloudflare API credentials:
+Create API credentials:
 
 ```bash
 sudo mkdir -p /root/.secrets
@@ -1067,7 +1058,7 @@ Example:
 dns_cloudflare_api_token=YOUR_API_TOKEN
 ```
 
-Secure file:
+Secure credentials:
 
 ```bash
 sudo chmod 600 /root/.secrets/cloudflare.ini
@@ -1099,7 +1090,7 @@ Example:
 <VirtualHost *:443>
     ServerName login.app.tld
 
-    DocumentRoot /var/www/i4ware_ERP/login-form/build
+    DocumentRoot /var/www/i4ware_SDK/login-form/build
 
     SSLEngine on
 
@@ -1111,7 +1102,7 @@ Example:
 
     Header always set Strict-Transport-Security "max-age=63072000; includeSubDomains; preload"
 
-    <Directory /var/www/i4ware_ERP/login-form/build>
+    <Directory /var/www/i4ware_SDK/login-form/build>
         AllowOverride All
         Require all granted
     </Directory>
@@ -1128,7 +1119,7 @@ sudo systemctl restart apache2
 
 # SSL Labs A/A+ Configuration
 
-Edit SSL config:
+Edit SSL configuration:
 
 ```bash
 sudo nano /etc/apache2/mods-available/ssl.conf
@@ -1158,7 +1149,7 @@ Test SSL:
 
 https://www.ssllabs.com/ssltest/
 
-Goal:
+Target:
 
 ```text
 A/A+
@@ -1171,7 +1162,7 @@ A/A+
 Go to repository:
 
 ```bash
-cd /var/www/i4ware_ERP
+cd /var/www/i4ware_SDK
 ```
 
 Pull latest changes:
@@ -1184,10 +1175,10 @@ git pull origin main
 
 # Rebuild React Front-end After Merge
 
-Go to React app:
+Go to React application:
 
 ```bash
-cd /var/www/i4ware_ERP/login-form
+cd /var/www/i4ware_SDK/login-form
 ```
 
 Install dependencies if needed:
@@ -1206,13 +1197,13 @@ npm run build
 
 # Update Laravel After Pull
 
-Go to Laravel app:
+Go to Laravel application:
 
 ```bash
-cd /var/www/i4ware_ERP/saas-app
+cd /var/www/i4ware_SDK/saas-app
 ```
 
-Update Composer:
+Update Composer dependencies:
 
 ```bash
 composer install --no-dev --optimize-autoloader
@@ -1224,7 +1215,7 @@ Run migrations:
 php artisan migrate --force
 ```
 
-Clear and optimize cache:
+Optimize Laravel:
 
 ```bash
 php artisan optimize
@@ -1251,13 +1242,13 @@ Example:
 ```ini
 [program:i4ware-worker]
 process_name=%(program_name)s_%(process_num)02d
-command=php /var/www/i4ware_ERP/saas-app/artisan queue:work --sleep=3 --tries=3 --timeout=120
+command=php /var/www/i4ware_SDK/saas-app/artisan queue:work --sleep=3 --tries=3 --timeout=120
 autostart=true
 autorestart=true
 user=www-data
 numprocs=1
 redirect_stderr=true
-stdout_logfile=/var/www/i4ware_ERP/saas-app/storage/logs/queue.log
+stdout_logfile=/var/www/i4ware_SDK/saas-app/storage/logs/queue.log
 ```
 
 Reload Supervisor:
@@ -1272,7 +1263,7 @@ sudo supervisorctl start i4ware-worker:*
 
 ---
 
-# Configure Cron Job
+# Configure Laravel Scheduler
 
 Edit crontab:
 
@@ -1283,14 +1274,14 @@ sudo crontab -e
 Add:
 
 ```cron
-* * * * * cd /var/www/i4ware_ERP/saas-app && php artisan schedule:run >> /dev/null 2>&1
+* * * * * cd /var/www/i4ware_SDK/saas-app && php artisan schedule:run >> /dev/null 2>&1
 ```
 
 ---
 
-# RHEL / Rocky Linux / AlmaLinux Production Installation Guide
+# RHEL / Rocky Linux / AlmaLinux Production Guide
 
-Recommended OS:
+Recommended operating systems:
 
 ```text
 RHEL 9
@@ -1410,7 +1401,7 @@ sudo php composer-setup.php \
 ```bash
 cd /var/www
 
-sudo git clone https://github.com/foghorn-hash/i4ware_ERP.git
+sudo git clone https://github.com/foghorn-hash/i4ware_SDK.git
 ```
 
 ---
@@ -1418,7 +1409,7 @@ sudo git clone https://github.com/foghorn-hash/i4ware_ERP.git
 # Configure SELinux
 
 ```bash
-sudo chcon -R -t httpd_sys_rw_content_t /var/www/i4ware_ERP
+sudo chcon -R -t httpd_sys_rw_content_t /var/www/i4ware_SDK
 
 sudo setsebool -P httpd_can_network_connect 1
 ```
@@ -1431,9 +1422,9 @@ sudo setsebool -P httpd_can_network_connect 1
 <VirtualHost *:80>
     ServerName backend.app.tld
 
-    DocumentRoot /var/www/i4ware_ERP/saas-app/public
+    DocumentRoot /var/www/i4ware_SDK/saas-app/public
 
-    <Directory /var/www/i4ware_ERP/saas-app/public>
+    <Directory /var/www/i4ware_SDK/saas-app/public>
         AllowOverride All
         Require all granted
     </Directory>
@@ -1463,7 +1454,7 @@ Generate wildcard certificate similarly as Ubuntu.
 # Production Deployment Workflow (RHEL)
 
 ```bash
-cd /var/www/i4ware_ERP
+cd /var/www/i4ware_SDK
 
 git pull origin main
 
