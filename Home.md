@@ -1256,6 +1256,416 @@ Pusher:
 
 https://pusher.com/
 
+# React Front-end Environment Variable Explanations
+
+These variables are used by the React front-end application located in:
+
+```text
+i4ware_SDK/login-form
+```
+
+Environment variables are typically stored in:
+
+```text
+.env.local
+```
+
+Example:
+
+```env
+REACT_APP_SERVER_URL=http://localhost/i4ware_SDK/saas-app/public
+REACT_APP_SERVER_STORAGE_URL=http://localhost/i4ware_SDK/saas-app/storage
+REACT_APP_DEFAULT_LANGUAGE=en
+REACT_APP_PUSHER_KEY=your_pusher_key_here
+REACT_APP_PUSHER_CLUSTER=your_cluster_here
+REACT_APP_RECAPTCHA_SITE_KEY=your_recaptcha_site_key_here
+```
+
+---
+
+# Important React Environment Variable Rule
+
+React only exposes environment variables that begin with:
+
+```text
+REACT_APP_
+```
+
+Example:
+
+```env
+REACT_APP_SERVER_URL=http://localhost
+```
+
+Accessible in React:
+
+```javascript
+process.env.REACT_APP_SERVER_URL
+```
+
+Variables without `REACT_APP_` prefix are NOT accessible in the browser.
+
+---
+
+# REACT_APP_SERVER_URL
+
+```env
+REACT_APP_SERVER_URL=http://localhost/i4ware_SDK/saas-app/public
+```
+
+Defines the Laravel back-end API base URL.
+
+Used for:
+
+- API requests
+- Authentication
+- Login
+- Registration
+- File uploads
+- Fetching data from Laravel
+
+Example React usage:
+
+```javascript
+const apiUrl = process.env.REACT_APP_SERVER_URL;
+```
+
+Example API request:
+
+```javascript
+fetch(`${apiUrl}/api/login`)
+```
+
+Development example:
+
+```env
+REACT_APP_SERVER_URL=http://localhost/i4ware_SDK/saas-app/public
+```
+
+Production example:
+
+```env
+REACT_APP_SERVER_URL=https://backend.app.tld
+```
+
+Important:
+
+- Must point to Laravel public directory
+- Usually points to Apache/Nginx VirtualHost
+- Should use HTTPS in production
+
+---
+
+# REACT_APP_SERVER_STORAGE_URL
+
+```env
+REACT_APP_SERVER_STORAGE_URL=http://localhost/i4ware_SDK/saas-app/storage
+```
+
+Defines the public URL for Laravel storage files.
+
+Used for:
+
+- Images
+- Videos
+- Documents
+- User uploads
+- Asset previews
+
+Example React usage:
+
+```javascript
+const storageUrl = process.env.REACT_APP_SERVER_STORAGE_URL;
+```
+
+Example image rendering:
+
+```javascript
+<img src={`${storageUrl}/avatars/user.png`} />
+```
+
+Development example:
+
+```env
+REACT_APP_SERVER_STORAGE_URL=http://localhost/i4ware_SDK/saas-app/storage
+```
+
+Production example:
+
+```env
+REACT_APP_SERVER_STORAGE_URL=https://backend.app.tld/storage
+```
+
+Important:
+
+Laravel storage symlink must exist:
+
+```bash
+php artisan storage:link
+```
+
+Creates:
+
+```text
+public/storage -> storage/app/public
+```
+
+---
+
+# REACT_APP_DEFAULT_LANGUAGE
+
+```env
+REACT_APP_DEFAULT_LANGUAGE=en
+```
+
+Defines the default language for the React application.
+
+Used for:
+
+- Internationalization (i18n)
+- Localization
+- Default UI language
+- Translation systems
+
+Common values:
+
+| Value | Language |
+|---|---|
+| `en` | English |
+| `fi` | Finnish |
+| `sv` | Swedish |
+| `de` | German |
+
+Example React usage:
+
+```javascript
+const language = process.env.REACT_APP_DEFAULT_LANGUAGE;
+```
+
+Typical usage with i18next:
+
+```javascript
+i18n.changeLanguage(language);
+```
+
+Recommended default:
+
+```env
+REACT_APP_DEFAULT_LANGUAGE=en
+```
+
+---
+
+# REACT_APP_PUSHER_KEY
+
+```env
+REACT_APP_PUSHER_KEY=your_pusher_key_here
+```
+
+Defines the public Pusher application key used by React.
+
+Used for:
+
+- Real-time notifications
+- Live chat
+- WebSocket communication
+- Broadcasting
+- Real-time updates
+
+Pusher website:
+
+https://pusher.com/
+
+Example React usage:
+
+```javascript
+key: process.env.REACT_APP_PUSHER_KEY
+```
+
+Important:
+
+- Public key
+- Safe to expose in browser
+- Different from secret key
+
+Development example:
+
+```env
+REACT_APP_PUSHER_KEY=abcd1234
+```
+
+---
+
+# REACT_APP_PUSHER_CLUSTER
+
+```env
+REACT_APP_PUSHER_CLUSTER=your_cluster_here
+```
+
+Defines the Pusher server cluster.
+
+Used for:
+
+- Selecting nearest Pusher region
+- WebSocket routing
+- Optimizing latency
+
+Common values:
+
+| Cluster | Region |
+|---|---|
+| `mt1` | US East |
+| `eu` | Europe |
+| `ap1` | Asia Pacific |
+
+Example React usage:
+
+```javascript
+cluster: process.env.REACT_APP_PUSHER_CLUSTER
+```
+
+Development example:
+
+```env
+REACT_APP_PUSHER_CLUSTER=mt1
+```
+
+Production example:
+
+```env
+REACT_APP_PUSHER_CLUSTER=eu
+```
+
+---
+
+# REACT_APP_RECAPTCHA_SITE_KEY
+
+```env
+REACT_APP_RECAPTCHA_SITE_KEY=your_recaptcha_site_key_here
+```
+
+Defines the Google reCAPTCHA public site key.
+
+Used for:
+
+- Bot protection
+- Spam prevention
+- Login security
+- Registration protection
+- Contact form protection
+
+Google reCAPTCHA:
+
+https://www.google.com/recaptcha/
+
+Important:
+
+Two keys exist:
+
+| Key | Purpose |
+|---|---|
+| Site Key | Public front-end key |
+| Secret Key | Private Laravel validation key |
+
+This variable stores:
+
+```text
+Public Site Key
+```
+
+Safe to expose in browser.
+
+Example React usage:
+
+```javascript
+const siteKey = process.env.REACT_APP_RECAPTCHA_SITE_KEY;
+```
+
+Example React component:
+
+```jsx
+<ReCAPTCHA sitekey={siteKey} />
+```
+
+Development example:
+
+```env
+REACT_APP_RECAPTCHA_SITE_KEY=6LeXXXXXXXXXXXX
+```
+
+Production example:
+
+```env
+REACT_APP_RECAPTCHA_SITE_KEY=REAL_PRODUCTION_SITE_KEY
+```
+
+Important:
+
+This must match Laravel back-end secret key:
+
+```env
+APP_RECAPTCHA_SECRET_KEY=
+```
+
+Front-end sends token → Laravel validates token using secret key.
+
+---
+
+# Development Environment Example
+
+```env
+REACT_APP_SERVER_URL=http://localhost/i4ware_SDK/saas-app/public
+
+REACT_APP_SERVER_STORAGE_URL=http://localhost/i4ware_SDK/saas-app/storage
+
+REACT_APP_DEFAULT_LANGUAGE=en
+
+REACT_APP_PUSHER_KEY=your_pusher_key_here
+
+REACT_APP_PUSHER_CLUSTER=mt1
+
+REACT_APP_RECAPTCHA_SITE_KEY=your_recaptcha_site_key_here
+```
+
+---
+
+# Production Environment Example
+
+```env
+REACT_APP_SERVER_URL=https://backend.app.tld
+
+REACT_APP_SERVER_STORAGE_URL=https://backend.app.tld/storage
+
+REACT_APP_DEFAULT_LANGUAGE=en
+
+REACT_APP_PUSHER_KEY=your_production_pusher_key
+
+REACT_APP_PUSHER_CLUSTER=eu
+
+REACT_APP_RECAPTCHA_SITE_KEY=your_production_site_key
+```
+
+---
+
+# Important Security Notes
+
+Safe for browser exposure:
+
+- `REACT_APP_PUSHER_KEY`
+- `REACT_APP_PUSHER_CLUSTER`
+- `REACT_APP_RECAPTCHA_SITE_KEY`
+
+Never expose in React:
+
+- OpenAI API keys
+- Pusher secret keys
+- Database passwords
+- Laravel secret keys
+- Netvisor keys
+- Atlassian API tokens
+
+These must stay only in Laravel `.env`.
+
 Install dependencies:
 
 ```bash
@@ -1273,6 +1683,8 @@ Usually available at:
 ```text
 http://localhost:3000
 ```
+
+
 
 ---
 
