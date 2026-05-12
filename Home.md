@@ -366,6 +366,495 @@ APP_RECAPTCHA_SECRET_KEY=
 
 or use Google test keys.
 
+# Laravel Environment Variable Explanations
+
+# OPENAI_API_KEY
+
+```env
+OPENAI_API_KEY=your_openai_api_key_here
+```
+
+This variable stores the OpenAI API key.
+
+Used for:
+
+- ChatGPT integrations
+- AI assistants
+- AI content generation
+- Image generation
+- AI automation
+- OpenAI API requests
+
+Get API key from:
+
+https://platform.openai.com/api-keys
+
+Example Laravel usage:
+
+```php
+$apiKey = env('OPENAI_API_KEY');
+```
+
+Important:
+
+- Never commit API keys to GitHub
+- Never expose API keys publicly
+- Keep `.env` private
+
+Production example:
+
+```env
+OPENAI_API_KEY=sk-xxxxxxxxxxxxxxxx
+```
+
+Development example:
+
+```env
+OPENAI_API_KEY=
+```
+
+---
+
+# OPENAI_MAX_TOKENS
+
+```env
+OPENAI_MAX_TOKENS=1500
+```
+
+Defines the maximum number of AI tokens allowed in OpenAI responses.
+
+Used for:
+
+- Limiting response size
+- Cost control
+- Preventing excessively large AI outputs
+- Performance optimization
+
+Example Laravel usage:
+
+```php
+'max_tokens' => env('OPENAI_MAX_TOKENS', 1500),
+```
+
+Typical values:
+
+| Value | Purpose |
+|---|---|
+| `500` | Small responses |
+| `1500` | Medium responses |
+| `4000+` | Long AI outputs |
+
+Recommended:
+
+```env
+OPENAI_MAX_TOKENS=1500
+```
+
+Important:
+
+Higher token limits:
+
+- Increase OpenAI API cost
+- Increase response time
+- Increase memory usage
+
+---
+
+# MIX_PUSHER_APP_KEY
+
+```env
+MIX_PUSHER_APP_KEY="${PUSHER_APP_KEY}"
+```
+
+This variable exposes the Pusher application key to Laravel Mix / front-end JavaScript.
+
+Used for:
+
+- Real-time notifications
+- WebSocket connections
+- Live chat
+- Broadcasting events
+- React/Vue front-end integration
+
+Example JavaScript usage:
+
+```javascript
+process.env.MIX_PUSHER_APP_KEY
+```
+
+References backend `.env` variable:
+
+```env
+PUSHER_APP_KEY=your_key
+```
+
+---
+
+# MIX_PUSHER_APP_CLUSTER
+
+```env
+MIX_PUSHER_APP_CLUSTER="${PUSHER_APP_CLUSTER}"
+```
+
+Defines the Pusher cluster used by front-end applications.
+
+Example:
+
+```env
+PUSHER_APP_CLUSTER=mt1
+```
+
+Common clusters:
+
+| Cluster | Region |
+|---|---|
+| `mt1` | US East |
+| `eu` | Europe |
+| `ap1` | Asia Pacific |
+
+Used by:
+
+- Laravel Echo
+- React front-end
+- Vue front-end
+- Real-time broadcasting
+
+Example JavaScript:
+
+```javascript
+cluster: process.env.MIX_PUSHER_APP_CLUSTER
+```
+
+---
+
+# NETVISOR_BASE_URL
+
+```env
+NETVISOR_BASE_URL=https://isvapi.netvisor.fi
+```
+
+Defines the Netvisor API endpoint.
+
+Netvisor is a Finnish ERP/accounting platform.
+
+Used for:
+
+- Accounting integrations
+- Invoice management
+- Financial data synchronization
+- ERP integration
+- Customer synchronization
+
+Official API endpoint:
+
+```text
+https://isvapi.netvisor.fi
+```
+
+Documentation:
+
+https://documentation.netvisor.fi/
+
+---
+
+# NETVISOR_SENDER
+
+```env
+NETVISOR_SENDER=i4ware_SDK
+```
+
+Defines the sender/application identifier sent to Netvisor API.
+
+Used for:
+
+- API identification
+- Vendor/application identification
+- Request tracking
+
+Example:
+
+```env
+NETVISOR_SENDER=i4ware_SDK
+```
+
+---
+
+# NETVISOR_CUSTOMER_ID
+
+```env
+NETVISOR_CUSTOMER_ID=your_netvisor_customer_id
+```
+
+Defines the Netvisor customer identifier.
+
+Used for:
+
+- Customer account identification
+- API authentication
+- Tenant/account separation
+
+Provided by Netvisor partner onboarding.
+
+Example:
+
+```env
+NETVISOR_CUSTOMER_ID=123456
+```
+
+---
+
+# NETVISOR_LANGUAGE
+
+```env
+NETVISOR_LANGUAGE=EN
+```
+
+Defines language used in Netvisor API responses.
+
+Possible values:
+
+| Value | Language |
+|---|---|
+| `EN` | English |
+| `FI` | Finnish |
+| `SV` | Swedish |
+
+Recommended:
+
+```env
+NETVISOR_LANGUAGE=EN
+```
+
+---
+
+# NETVISOR_ORGANISATION_ID
+
+```env
+NETVISOR_ORGANISATION_ID=your_organisation_id
+```
+
+Defines organization/company identifier inside Netvisor.
+
+Used for:
+
+- Multi-company ERP support
+- Organization-specific API requests
+- Financial data separation
+
+Example:
+
+```env
+NETVISOR_ORGANISATION_ID=987654
+```
+
+---
+
+# NETVISOR_CUSTOMER_KEY
+
+```env
+NETVISOR_CUSTOMER_KEY=your_netvisor_customer_key
+```
+
+Private API authentication key for Netvisor customer account.
+
+Used for:
+
+- API authentication
+- Secure request signing
+- ERP integration security
+
+Important:
+
+- Keep private
+- Never expose publicly
+- Never commit to GitHub
+
+---
+
+# NETVISOR_PARTNER_KEY
+
+```env
+NETVISOR_PARTNER_KEY=your_netvisor_partner_key
+```
+
+Defines Netvisor partner integration key.
+
+Used for:
+
+- ISV integrations
+- Partner authentication
+- SaaS ERP integrations
+
+Issued by Netvisor partner program.
+
+Important:
+
+- Secret credential
+- Store securely
+
+---
+
+# NETVISOR_PARTNER_ID
+
+```env
+NETVISOR_PARTNER_ID=your_partner_id
+```
+
+Defines Netvisor partner identifier.
+
+Used together with:
+
+- `NETVISOR_PARTNER_KEY`
+- `NETVISOR_CUSTOMER_KEY`
+
+Example:
+
+```env
+NETVISOR_PARTNER_ID=12345
+```
+
+---
+
+# ATLASSIAN_VENDOR_ID
+
+```env
+ATLASSIAN_VENDOR_ID=your_vendor_id
+```
+
+Defines Atlassian Marketplace Vendor ID.
+
+Used for:
+
+- Atlassian Marketplace integrations
+- Vendor authentication
+- Marketplace API access
+
+Applies to:
+
+- Jira apps
+- Confluence apps
+- Atlassian Connect apps
+
+Vendor ID provided by:
+
+https://marketplace.atlassian.com/
+
+---
+
+# ATLASSIAN_USERNAME
+
+```env
+ATLASSIAN_USERNAME=your_atlassian_username
+```
+
+Defines Atlassian account username/email.
+
+Used for:
+
+- Jira API authentication
+- Marketplace API access
+- Atlassian integrations
+
+Usually email address:
+
+```env
+ATLASSIAN_USERNAME=admin@example.com
+```
+
+---
+
+# ATLASSIAN_PASSWORD
+
+```env
+ATLASSIAN_PASSWORD=your_atlassian_password
+```
+
+Defines Atlassian password or API token.
+
+Modern Atlassian Cloud usually requires:
+
+- API token instead of password
+
+Generate token:
+
+https://id.atlassian.com/manage-profile/security/api-tokens
+
+Recommended:
+
+```env
+ATLASSIAN_PASSWORD=your_api_token
+```
+
+Important:
+
+- Never expose publicly
+- Never commit to GitHub
+
+---
+
+# PYTHON_PATH
+
+```env
+PYTHON_PATH=/opt/homebrew/Caskroom/miniconda/base/envs/cad/bin/python
+```
+
+Defines the Python executable path used by Laravel.
+
+Used for:
+
+- STL generation
+- CAD generation
+- Python automation
+- OpenCascade execution
+- Mesh processing
+- Queue workers
+
+Laravel can execute Python scripts using this path.
+
+Example Laravel usage:
+
+```php
+$python = env('PYTHON_PATH');
+
+exec("$python script.py");
+```
+
+macOS Miniconda example:
+
+```env
+PYTHON_PATH=/opt/homebrew/Caskroom/miniconda/base/envs/cad/bin/python
+```
+
+Ubuntu production example:
+
+```env
+PYTHON_PATH=/opt/miniconda3/envs/cad/bin/python
+```
+
+RHEL production example:
+
+```env
+PYTHON_PATH=/opt/miniconda3/envs/cad/bin/python
+```
+
+Windows development example:
+
+```env
+PYTHON_PATH=C:\Miniconda3\envs\cad\python.exe
+```
+
+Verify Python executable:
+
+```bash
+$PYTHON_PATH --version
+```
+
+Important:
+
+- Must point to Conda CAD environment
+- Required for OpenCascade libraries
+- Used by queue workers and Laravel jobs
+
 Run commands inside:
 
 ```text
