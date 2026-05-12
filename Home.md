@@ -634,3 +634,868 @@ This setup provides:
 - Python CAD tooling
 - Queue workers
 - Cross-platform support
+
+# Ubuntu Server LTS Production Installation Guide
+
+This guide explains how to install and configure a production environment for:
+
+- Laravel 12 back-end
+- React front-end
+- Apache VirtualHosts
+- SSL with Let's Encrypt Wildcard Certificate
+- Git deployment workflow
+- Ubuntu Server LTS
+
+Recommended OS:
+
+```text
+Ubuntu Server 24.04 LTS
+```
+
+---
+
+# Server Requirements
+
+Recommended minimum server:
+
+| Component | Recommendation |
+|---|---|
+| CPU | 4 vCPU |
+| RAM | 8 GB |
+| Storage | 100 GB SSD |
+| OS | Ubuntu Server 24.04 LTS |
+| PHP | 8.2+ |
+| Database | MySQL 8 / MariaDB |
+| Node.js | LTS |
+| SSL | Let's Encrypt Wildcard |
+
+---
+
+# Update Ubuntu
+
+```bash
+sudo apt update
+sudo apt upgrade -y
+```
+
+---
+
+# Install Required Packages
+
+```bash
+sudo apt install -y \
+apache2 \
+mysql-server \
+git \
+curl \
+unzip \
+software-properties-common \
+ca-certificates \
+gnupg \
+lsb-release
+```
+
+---
+
+# Install PHP 8.2+
+
+```bash
+sudo add-apt-repository ppa:ondrej/php -y
+
+sudo apt update
+```
+
+Install PHP packages:
+
+```bash
+sudo apt install -y \
+php8.2 \
+php8.2-cli \
+php8.2-common \
+php8.2-mysql \
+php8.2-xml \
+php8.2-curl \
+php8.2-mbstring \
+php8.2-zip \
+php8.2-gd \
+php8.2-bcmath \
+php8.2-intl \
+php8.2-soap \
+php8.2-sqlite3 \
+php8.2-opcache \
+php8.2-readline \
+libapache2-mod-php8.2
+```
+
+Verify:
+
+```bash
+php -v
+```
+
+---
+
+# Install Composer
+
+```bash
+cd /tmp
+
+curl -sS https://getcomposer.org/installer -o composer-setup.php
+
+sudo php composer-setup.php \
+--install-dir=/usr/local/bin \
+--filename=composer
+```
+
+Verify:
+
+```bash
+composer --version
+```
+
+---
+
+# Install Node.js LTS
+
+```bash
+curl -fsSL https://deb.nodesource.com/setup_lts.x | sudo -E bash -
+
+sudo apt install -y nodejs
+```
+
+Verify:
+
+```bash
+node -v
+npm -v
+```
+
+---
+
+# Install MySQL
+
+```bash
+sudo mysql_secure_installation
+```
+
+Create database:
+
+```bash
+sudo mysql -u root -p
+```
+
+```sql
+CREATE DATABASE i4ware_erp CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+CREATE USER 'i4ware'@'localhost' IDENTIFIED BY 'CHANGE_THIS_PASSWORD';
+
+GRANT ALL PRIVILEGES ON i4ware_erp.* TO 'i4ware'@'localhost';
+
+FLUSH PRIVILEGES;
+EXIT;
+```
+
+---
+
+# Create Application Directory
+
+```bash
+sudo mkdir -p /var/www
+```
+
+Go to web root:
+
+```bash
+cd /var/www
+```
+
+Clone repository:
+
+```bash
+sudo git clone https://github.com/foghorn-hash/i4ware_ERP.git
+```
+
+Set permissions:
+
+```bash
+sudo chown -R www-data:www-data /var/www/i4ware_ERP
+
+sudo chmod -R 775 /var/www/i4ware_ERP
+```
+
+---
+
+# Install Laravel Back-end
+
+Go to Laravel application:
+
+```bash
+cd /var/www/i4ware_ERP/saas-app
+```
+
+Install dependencies:
+
+```bash
+composer install --no-dev --optimize-autoloader
+```
+
+Copy environment:
+
+```bash
+cp .env.example .env
+```
+
+Edit `.env`:
+
+```bash
+nano .env
+```
+
+Example:
+
+```env
+APP_NAME=i4ware_ERP
+APP_ENV=production
+APP_DEBUG=false
+APP_URL=https://backend.app.tld
+
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=i4ware_erp
+DB_USERNAME=i4ware
+DB_PASSWORD=CHANGE_THIS_PASSWORD
+```
+
+Generate key:
+
+```bash
+php artisan key:generate
+```
+
+Run migrations:
+
+```bash
+php artisan migrate --force
+```
+
+Install Passport:
+
+```bash
+php artisan passport:install
+```
+
+Storage symlink:
+
+```bash
+php artisan storage:link
+```
+
+Optimize:
+
+```bash
+php artisan optimize
+```
+
+Permissions:
+
+```bash
+sudo chown -R www-data:www-data /var/www/i4ware_ERP/saas-app
+
+sudo chmod -R 775 storage bootstrap/cache
+```
+
+---
+
+# Install React Front-end
+
+Go to React application:
+
+```bash
+cd /var/www/i4ware_ERP/login-form
+```
+
+Install dependencies:
+
+```bash
+npm install --legacy-peer-deps
+```
+
+Create production build:
+
+```bash
+npm run build
+```
+
+Production build output:
+
+```text
+/var/www/i4ware_ERP/login-form/build
+```
+
+---
+
+# Configure Apache Modules
+
+Enable required modules:
+
+```bash
+sudo a2enmod rewrite
+sudo a2enmod ssl
+sudo a2enmod headers
+sudo a2enmod proxy
+sudo a2enmod proxy_http
+sudo a2enmod expires
+```
+
+Restart Apache:
+
+```bash
+sudo systemctl restart apache2
+```
+
+---
+
+# Create Apache VirtualHost for Front-end
+
+Create file:
+
+```bash
+sudo nano /etc/apache2/sites-available/login.app.tld.conf
+```
+
+Configuration:
+
+```apache
+<VirtualHost *:80>
+    ServerName login.app.tld
+
+    DocumentRoot /var/www/i4ware_ERP/login-form/build
+
+    <Directory /var/www/i4ware_ERP/login-form/build>
+        Options Indexes FollowSymLinks
+        AllowOverride All
+        Require all granted
+
+        RewriteEngine On
+        RewriteCond %{REQUEST_FILENAME} !-f
+        RewriteRule ^ index.html [QSA,L]
+    </Directory>
+
+    ErrorLog ${APACHE_LOG_DIR}/login-error.log
+    CustomLog ${APACHE_LOG_DIR}/login-access.log combined
+</VirtualHost>
+```
+
+---
+
+# Create Apache VirtualHost for Laravel Back-end
+
+Create file:
+
+```bash
+sudo nano /etc/apache2/sites-available/backend.app.tld.conf
+```
+
+Configuration:
+
+```apache
+<VirtualHost *:80>
+    ServerName backend.app.tld
+
+    DocumentRoot /var/www/i4ware_ERP/saas-app/public
+
+    <Directory /var/www/i4ware_ERP/saas-app/public>
+        AllowOverride All
+        Require all granted
+    </Directory>
+
+    ErrorLog ${APACHE_LOG_DIR}/backend-error.log
+    CustomLog ${APACHE_LOG_DIR}/backend-access.log combined
+</VirtualHost>
+```
+
+Enable sites:
+
+```bash
+sudo a2ensite login.app.tld.conf
+
+sudo a2ensite backend.app.tld.conf
+```
+
+Disable default site:
+
+```bash
+sudo a2dissite 000-default.conf
+```
+
+Restart Apache:
+
+```bash
+sudo systemctl restart apache2
+```
+
+---
+
+# Install Let's Encrypt Wildcard SSL
+
+Install Certbot:
+
+```bash
+sudo apt install -y certbot python3-certbot-apache
+```
+
+Install DNS plugin example for Cloudflare:
+
+```bash
+sudo apt install -y python3-certbot-dns-cloudflare
+```
+
+Create Cloudflare API credentials:
+
+```bash
+sudo mkdir -p /root/.secrets
+```
+
+```bash
+sudo nano /root/.secrets/cloudflare.ini
+```
+
+Example:
+
+```ini
+dns_cloudflare_api_token=YOUR_API_TOKEN
+```
+
+Secure file:
+
+```bash
+sudo chmod 600 /root/.secrets/cloudflare.ini
+```
+
+Generate wildcard certificate:
+
+```bash
+sudo certbot certonly \
+--dns-cloudflare \
+--dns-cloudflare-credentials /root/.secrets/cloudflare.ini \
+-d "*.app.tld" \
+-d "app.tld"
+```
+
+Certificate location:
+
+```text
+/etc/letsencrypt/live/app.tld/
+```
+
+---
+
+# Configure SSL VirtualHost
+
+Example:
+
+```apache
+<VirtualHost *:443>
+    ServerName login.app.tld
+
+    DocumentRoot /var/www/i4ware_ERP/login-form/build
+
+    SSLEngine on
+
+    SSLCertificateFile /etc/letsencrypt/live/app.tld/fullchain.pem
+    SSLCertificateKeyFile /etc/letsencrypt/live/app.tld/privkey.pem
+
+    SSLProtocol all -SSLv3 -TLSv1 -TLSv1.1
+    SSLHonorCipherOrder on
+
+    Header always set Strict-Transport-Security "max-age=63072000; includeSubDomains; preload"
+
+    <Directory /var/www/i4ware_ERP/login-form/build>
+        AllowOverride All
+        Require all granted
+    </Directory>
+</VirtualHost>
+```
+
+Restart Apache:
+
+```bash
+sudo systemctl restart apache2
+```
+
+---
+
+# SSL Labs A/A+ Configuration
+
+Edit SSL config:
+
+```bash
+sudo nano /etc/apache2/mods-available/ssl.conf
+```
+
+Recommended:
+
+```apache
+SSLProtocol all -SSLv3 -TLSv1 -TLSv1.1
+
+SSLHonorCipherOrder on
+
+SSLCompression off
+
+SSLSessionTickets off
+
+Header always set Strict-Transport-Security "max-age=63072000; includeSubDomains; preload"
+```
+
+Restart Apache:
+
+```bash
+sudo systemctl restart apache2
+```
+
+Test SSL:
+
+https://www.ssllabs.com/ssltest/
+
+Goal:
+
+```text
+A/A+
+```
+
+---
+
+# Git Deployment Workflow
+
+Go to repository:
+
+```bash
+cd /var/www/i4ware_ERP
+```
+
+Pull latest changes:
+
+```bash
+git pull origin main
+```
+
+---
+
+# Rebuild React Front-end After Merge
+
+Go to React app:
+
+```bash
+cd /var/www/i4ware_ERP/login-form
+```
+
+Install dependencies if needed:
+
+```bash
+npm install --legacy-peer-deps
+```
+
+Build production version:
+
+```bash
+npm run build
+```
+
+---
+
+# Update Laravel After Pull
+
+Go to Laravel app:
+
+```bash
+cd /var/www/i4ware_ERP/saas-app
+```
+
+Update Composer:
+
+```bash
+composer install --no-dev --optimize-autoloader
+```
+
+Run migrations:
+
+```bash
+php artisan migrate --force
+```
+
+Clear and optimize cache:
+
+```bash
+php artisan optimize
+```
+
+---
+
+# Configure Queue Worker
+
+Install Supervisor:
+
+```bash
+sudo apt install -y supervisor
+```
+
+Create config:
+
+```bash
+sudo nano /etc/supervisor/conf.d/i4ware-worker.conf
+```
+
+Example:
+
+```ini
+[program:i4ware-worker]
+process_name=%(program_name)s_%(process_num)02d
+command=php /var/www/i4ware_ERP/saas-app/artisan queue:work --sleep=3 --tries=3 --timeout=120
+autostart=true
+autorestart=true
+user=www-data
+numprocs=1
+redirect_stderr=true
+stdout_logfile=/var/www/i4ware_ERP/saas-app/storage/logs/queue.log
+```
+
+Reload Supervisor:
+
+```bash
+sudo supervisorctl reread
+
+sudo supervisorctl update
+
+sudo supervisorctl start i4ware-worker:*
+```
+
+---
+
+# Configure Cron Job
+
+Edit crontab:
+
+```bash
+sudo crontab -e
+```
+
+Add:
+
+```cron
+* * * * * cd /var/www/i4ware_ERP/saas-app && php artisan schedule:run >> /dev/null 2>&1
+```
+
+---
+
+# RHEL / Rocky Linux / AlmaLinux Production Installation Guide
+
+Recommended OS:
+
+```text
+RHEL 9
+Rocky Linux 9
+AlmaLinux 9
+```
+
+---
+
+# Update System
+
+```bash
+sudo dnf update -y
+```
+
+---
+
+# Install Required Packages
+
+```bash
+sudo dnf install -y \
+httpd \
+git \
+curl \
+wget \
+unzip \
+policycoreutils-python-utils
+```
+
+---
+
+# Install Remi Repository
+
+```bash
+sudo dnf install -y \
+https://rpms.remirepo.net/enterprise/remi-release-9.rpm
+```
+
+Enable PHP 8.2:
+
+```bash
+sudo dnf module reset php -y
+
+sudo dnf module enable php:remi-8.2 -y
+```
+
+---
+
+# Install PHP 8.2
+
+```bash
+sudo dnf install -y \
+php \
+php-cli \
+php-common \
+php-mysqlnd \
+php-xml \
+php-curl \
+php-mbstring \
+php-zip \
+php-gd \
+php-bcmath \
+php-intl \
+php-opcache
+```
+
+---
+
+# Install Apache
+
+```bash
+sudo systemctl enable httpd
+
+sudo systemctl start httpd
+```
+
+---
+
+# Open Firewall
+
+```bash
+sudo firewall-cmd --permanent --add-service=http
+
+sudo firewall-cmd --permanent --add-service=https
+
+sudo firewall-cmd --reload
+```
+
+---
+
+# Install Node.js LTS
+
+```bash
+curl -fsSL https://rpm.nodesource.com/setup_lts.x | sudo bash -
+
+sudo dnf install -y nodejs
+```
+
+---
+
+# Install Composer
+
+```bash
+cd /tmp
+
+curl -sS https://getcomposer.org/installer -o composer-setup.php
+
+sudo php composer-setup.php \
+--install-dir=/usr/local/bin \
+--filename=composer
+```
+
+---
+
+# Clone Repository
+
+```bash
+cd /var/www
+
+sudo git clone https://github.com/foghorn-hash/i4ware_ERP.git
+```
+
+---
+
+# Configure SELinux
+
+```bash
+sudo chcon -R -t httpd_sys_rw_content_t /var/www/i4ware_ERP
+
+sudo setsebool -P httpd_can_network_connect 1
+```
+
+---
+
+# Apache VirtualHost Example (RHEL)
+
+```apache
+<VirtualHost *:80>
+    ServerName backend.app.tld
+
+    DocumentRoot /var/www/i4ware_ERP/saas-app/public
+
+    <Directory /var/www/i4ware_ERP/saas-app/public>
+        AllowOverride All
+        Require all granted
+    </Directory>
+</VirtualHost>
+```
+
+Restart Apache:
+
+```bash
+sudo systemctl restart httpd
+```
+
+---
+
+# SSL on RHEL
+
+Install Certbot:
+
+```bash
+sudo dnf install -y certbot python3-certbot-apache
+```
+
+Generate wildcard certificate similarly as Ubuntu.
+
+---
+
+# Production Deployment Workflow (RHEL)
+
+```bash
+cd /var/www/i4ware_ERP
+
+git pull origin main
+
+cd login-form
+
+npm install --legacy-peer-deps
+
+npm run build
+
+cd ../saas-app
+
+composer install --no-dev --optimize-autoloader
+
+php artisan migrate --force
+
+php artisan optimize
+```
+
+---
+
+# Summary
+
+This setup provides:
+
+- Ubuntu Server production deployment
+- RHEL production deployment
+- Laravel 12 production environment
+- React production build
+- Apache VirtualHosts
+- Wildcard SSL certificates
+- SSL Labs A/A+ configuration
+- Git deployment workflow
+- Queue workers
+- Cron jobs
+- Secure production configuration
