@@ -1,224 +1,430 @@
-Welcome to the i4ware - SDK wiki!
+# Welcome to the i4ware - SDK wiki!
 
 ## Install Development Environment
 
-### Install a XAMPP with PHP 8.2.+
+This guide explains how to install the i4ware SDK development environment for:
 
-Please install a XAMPP with PHP 8.2.+ from address below:
+- Windows
+- macOS
+- Ubuntu Linux
+- Red Hat Enterprise Linux / Rocky Linux / AlmaLinux
 
-[https://www.apachefriends.org/download.html](https://www.apachefriends.org/download.html) 
+---
 
-**Important! Laravel 12 do not work with PHP 7 and or 8.1.**
+# Install XAMPP with PHP 8.2+
 
-Before you run composer install command in Windows PowerShell/CMD/Terminal you need to enable various PHP extension in php.ini file in folder C:\xampp\php.
+Please install XAMPP with PHP 8.2 or newer from the address below:
 
-_List of PHP extensions to enable is zip, sodium and gd. Please restart XAMPP Apache 2 after change of php.ini file._
+https://www.apachefriends.org/download.html
 
-### Install a Composer
+> **Important!**
+>
+> Laravel 12 does not work with PHP 7.x or PHP 8.1.
 
-Please install a composer from address below:
+Before running `composer install`, enable required PHP extensions in `php.ini`.
 
-[ https://getcomposer.org/download/]( https://getcomposer.org/download/)
+Windows location:
 
-### Install a Node.js LTS
+```text
+C:\xampp\php\php.ini
+```
 
-Please install a Node.js LTS from address below:
+Enable:
 
-[https://nodejs.org/en/download/](https://nodejs.org/en/download/)
+```ini
+extension=zip
+extension=sodium
+extension=gd
+```
 
-## Install Back-end
+Restart Apache from the XAMPP Control Panel.
+
+---
+
+# Install Composer
+
+Download Composer:
+
+https://getcomposer.org/download/
+
+Verify installation:
+
+```bash
+composer --version
+```
+
+---
+
+# Install Node.js LTS
+
+Download Node.js LTS:
+
+https://nodejs.org/en/download/
+
+Verify installation:
+
+```bash
+node -v
+npm -v
+```
+
+---
+
+# Install Back-end
 
 Run XAMPP as Administrator.
 
-Go to phpMyAdmin and create database for this.
+Start:
 
-Go to folder C:\xampp\htdocs\i4ware_SDK\saas-app.
+- Apache
+- MySQL
 
-Copy .env.example with name .env
+Open phpMyAdmin:
 
-Edit .env and add right settings.
+```text
+http://localhost/phpmyadmin
+```
 
-`APP_DOMAIN_ADMIN=www.i4ware.fi`
+Create a database.
 
-`APP_DOMAIN_ADMIN_FULLNAME="Jon Doe"`
+Go to:
 
-`APP_DOMAIN_ADMIN_EMAIL=don.joe@i4ware.fi`
+```text
+C:\xampp\htdocs\i4ware_SDK\saas-app
+```
 
-`APP_DOMAIN_ADMIN_PASSWORD=12345678`
+Copy:
 
-`APP_DOMAIN_ADMIN_COMPANY="i4ware Software"`
+```text
+.env.example
+```
 
-Settings above is for admin domain case when you run php artisan db:seed command.
+to:
 
-`PUSHER_APP_ID=`
+```text
+.env
+```
 
-`PUSHER_APP_KEY=`
+Edit `.env`:
 
-`PUSHER_APP_SECRET=`
+```env
+APP_DOMAIN_ADMIN=www.i4ware.fi
+APP_DOMAIN_ADMIN_FULLNAME="John Doe"
+APP_DOMAIN_ADMIN_EMAIL=john.doe@i4ware.fi
+APP_DOMAIN_ADMIN_PASSWORD=12345678
+APP_DOMAIN_ADMIN_COMPANY="i4ware Software"
+```
 
-`PUSHER_APP_CLUSTER=mt1`
+Used by:
 
-`OPENAI_API_KEY=`
+```bash
+php artisan db:seed
+```
 
-`OPENAI_MAX_TOKENS=1500`
+OpenAI and Pusher configuration:
 
-Settings above is for OpenAI ([https://openai.com/api/](https://openai.com/api/)) and Pusher ([https://pusher.com/](https://pusher.com/)) support.
+```env
+PUSHER_APP_ID=
+PUSHER_APP_KEY=
+PUSHER_APP_SECRET=
+PUSHER_APP_CLUSTER=mt1
 
-Then run commands below in C:\xampp\htdocs\i4ware_SDK\saas-app folder on Windows PowerShell/CMD/Terminal.
+OPENAI_API_KEY=
+OPENAI_MAX_TOKENS=1500
+```
 
-`composer install`
+Services:
 
-`php artisan key:generate`
+https://openai.com/api/
 
-`php artisan migrate`
+https://pusher.com/
 
-`php artisan db:seed`
+Run commands inside:
 
-`php artisan passport:install`
+```text
+C:\xampp\htdocs\i4ware_SDK\saas-app
+```
 
-`php artisan storage:link`
+```bash
+composer install
+php artisan key:generate
+php artisan migrate
+php artisan db:seed
+php artisan passport:install
+php artisan storage:link
+```
 
-### Install Miniconda and Pyhton for 3D file generator on Ubuntu
+---
 
-`sudo apt update
-sudo apt install -y wget bzip2 build-essential`
+# Install Miniconda and Python for 3D File Generator on Ubuntu
 
-`wget https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh
-bash Miniconda3-latest-Linux-x86_64.sh -b -p "/home/ubuntu/miniconda3"`
+Install dependencies:
 
-`eval "$(/home/ubuntu/miniconda3/bin/conda shell.bash hook)"
-conda init`
+```bash
+sudo apt update
+sudo apt install -y wget bzip2 build-essential
+```
 
-`sudo apt update
+Install Miniconda:
+
+```bash
+wget https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh
+
+bash Miniconda3-latest-Linux-x86_64.sh -b -p "/home/ubuntu/miniconda3"
+```
+
+Initialize Conda:
+
+```bash
+eval "$(/home/ubuntu/miniconda3/bin/conda shell.bash hook)"
+conda init
+```
+
+Install CAD dependencies:
+
+```bash
 sudo apt install -y \
-    freeglut3-dev libglu1-mesa-dev \
-    libfreetype6-dev libx11-dev libxext-dev libxi-dev \
-    libtbb-dev libgl1-mesa-dev libgl2ps-dev \
-    cmake build-essential`
+    freeglut3-dev \
+    libglu1-mesa-dev \
+    libfreetype6-dev \
+    libx11-dev \
+    libxext-dev \
+    libxi-dev \
+    libtbb-dev \
+    libgl1-mesa-dev \
+    libgl2ps-dev \
+    cmake \
+    build-essential
+```
 
-`conda create -n cad python=3.10 -y
+Create environment:
+
+```bash
+conda create -n cad python=3.10 -y
 conda activate cad
+```
+
+Configure Conda Forge:
+
+```bash
 conda config --env --add channels conda-forge
-conda config --env --set channel_priority strict`
+conda config --env --set channel_priority strict
+```
 
-`conda install -y pythonocc-core=7.7.0 pyopengl pillow -c conda-forge`
+Install CAD packages:
 
-`conda install -y meshio trimesh -c conda-forge`
+```bash
+conda install -y pythonocc-core=7.7.0 pyopengl pillow -c conda-forge
+```
+
+Install mesh tools:
+
+```bash
+conda install -y meshio trimesh -c conda-forge
+```
+
+Website:
 
 https://www.anaconda.com/
 
-## Install Front-end
+---
 
-Go to folder C:\xampp\htdocs\i4ware_SDK\login-form.
+# Install Front-end
 
-Copy .env.sample with name .env.local
+Go to:
 
-Edit .env.local and add right settings for REACT_APP_PUSHER_KEY= and REACT_APP_PUSHER_CLUSTER= which you get from Pusher www-site at [https://pusher.com/](https://pusher.com/).
+```text
+C:\xampp\htdocs\i4ware_SDK\login-form
+```
 
-Then run command below in C:\xampp\htdocs\i4ware_SDK\login-form on Windows PowerShell/CMD/Terminal.
+Copy:
 
-`npm install --legacy-peer-deps`
+```text
+.env.sample
+```
 
-To run and/or start front-end you can just run command below on Windows PowerShell/CMD/Terminal.
+to:
 
-`npm start`
+```text
+.env.local
+```
 
-Tomcat in XAMPP usually fails because Java is missing, JAVA_HOME is wrong, or ports are already used.
+Edit:
 
-1. Install Java JDK
+```env
+REACT_APP_PUSHER_KEY=
+REACT_APP_PUSHER_CLUSTER=
+```
 
-Install Java JDK, not only JRE.
+Pusher:
+
+https://pusher.com/
+
+Install dependencies:
+
+```bash
+npm install --legacy-peer-deps
+```
+
+Start front-end:
+
+```bash
+npm start
+```
+
+Usually available at:
+
+```text
+http://localhost:3000
+```
+
+---
+
+# XAMPP Tomcat Setup
+
+Tomcat usually fails because:
+
+- Java is missing
+- `JAVA_HOME` is incorrect
+- Ports are already used
+
+---
+
+## Install Java JDK 17
 
 Recommended:
 
+```text
 Eclipse Temurin JDK 17
+```
 
-After install, check:
+Download:
 
+https://adoptium.net/temurin/releases/?version=17
+
+Verify:
+
+```bash
 java -version
 javac -version
+```
 
-Both should work.
+---
 
-2. Set JAVA_HOME
+## Set JAVA_HOME
 
-On Windows:
+Open:
 
+```text
 Control Panel → System → Advanced system settings → Environment Variables
+```
 
-Add system variable:
+Add:
 
+```text
 JAVA_HOME=C:\Program Files\Eclipse Adoptium\jdk-17.x.x
+```
 
-Then add to Path:
+Add to `Path`:
 
+```text
 %JAVA_HOME%\bin
+```
 
-Restart XAMPP Control Panel.
+Restart XAMPP.
 
-3. Check Tomcat ports
+---
 
-Tomcat usually uses:
+## Check Tomcat Ports
 
+Default ports:
+
+```text
 8080
 8005
 8009
+```
 
-Check if they are busy:
+Check usage:
 
+```bash
 netstat -ano | findstr :8080
 netstat -ano | findstr :8005
 netstat -ano | findstr :8009
+```
 
-If something uses them, either stop that process or change Tomcat ports.
+---
 
-4. Change Tomcat ports in XAMPP
+## Change Tomcat Ports
 
 Open:
 
-xampp\tomcat\conf\server.xml
+```text
+C:\xampp\tomcat\conf\server.xml
+```
 
-Change these if needed:
+Example:
 
-<Server port="8005" shutdown="SHUTDOWN">
-<Connector port="8080" protocol="HTTP/1.1">
-<Connector protocol="AJP/1.3" port="8009">
-
-Example safe changes:
-
+```xml
 <Server port="8006" shutdown="SHUTDOWN">
 <Connector port="8081" protocol="HTTP/1.1">
 <Connector protocol="AJP/1.3" port="8010">
+```
 
-Then restart XAMPP and start Tomcat.
+Restart XAMPP.
 
-5. Check logs
+---
+
+## Check Logs
 
 Open:
 
-xampp\tomcat\logs\catalina.log
+```text
+C:\xampp\tomcat\logs\catalina.log
+```
 
 or:
 
-xampp\tomcat\logs\localhost.log
+```text
+C:\xampp\tomcat\logs\localhost.log
+```
 
-The exact error is usually there.
+---
 
-6. Start XAMPP as Administrator
+## Run XAMPP as Administrator
 
 Right-click:
 
-xampp-control.exe → Run as administrator
-Most likely fix
+```text
+xampp-control.exe
+```
 
-Install JDK 17, set JAVA_HOME, restart XAMPP, and make sure port 8080 is free.
+Select:
 
-Yes. In XAMPP, put Java/Tomcat source here:
+```text
+Run as administrator
+```
 
+Most common fix:
+
+- Install JDK 17
+- Configure `JAVA_HOME`
+- Free port `8080`
+- Restart XAMPP
+
+---
+
+# Java / Tomcat Deployment
+
+Deploy applications here:
+
+```text
 C:\xampp\tomcat\webapps\
+```
 
-Recommended structure for GitHub:
+Recommended structure:
 
+```text
 i4ware_SDK/
   java-app/
     src/
@@ -229,134 +435,146 @@ i4ware_SDK/
             web.xml
     pom.xml
     README.md
+```
 
-For XAMPP Tomcat deployment, build a .war file:
+Build WAR:
 
+```bash
 mvn clean package
+```
 
-Then copy:
+Copy:
 
+```text
 java-app/target/java-app.war
+```
 
 to:
 
+```text
 C:\xampp\tomcat\webapps\
+```
 
-Tomcat will auto-deploy it as:
+Application URL:
 
+```text
 http://localhost:8080/java-app/
-Simple GitHub setup
-cd C:\xampp\htdocs\i4ware_SDK
-mkdir java-app
-cd java-app
-git init
+```
 
-Better: clone your existing SDK repo first:
+---
 
+# Simple Java GitHub Setup
+
+Clone repository:
+
+```bash
 cd C:\xampp\htdocs
+
 git clone https://github.com/foghorn-hash/i4ware_SDK.git
+
 cd i4ware_SDK
+
 mkdir java-app
+```
 
-Then create Java project:
+Create Maven project:
 
+```bash
 cd java-app
+
 mvn archetype:generate ^
   -DgroupId=fi.i4ware.sdk ^
   -DartifactId=java-app ^
   -DarchetypeArtifactId=maven-archetype-webapp ^
   -DinteractiveMode=false
+```
 
-Commit to GitHub:
+Commit:
 
+```bash
 git add java-app
 git commit -m "Add Java web application for Tomcat"
 git push origin main
-Best location summary
+```
 
-Source code:
+---
 
-C:\xampp\htdocs\i4ware_SDK\java-app
+# Jenkins CI/CD Configuration for saas-app
 
-Compiled WAR deployment:
+Repository:
 
-C:\xampp\tomcat\webapps\java-app.war
-
-Browser URL:
-
-http://localhost:8080/java-app/
-
-## Jenkins CI/CD Configuration for saas-app
-
-Jenkins CI/CD Configuration for saas-app
-
-This guide explains how to configure Jenkins CI/CD for the saas-app Laravel project.
-
-Repository
 https://github.com/foghorn-hash/i4ware_SDK/tree/main/saas-app
 
-The project is a Laravel application with:
+Project includes:
 
-Composer dependencies
-PHPUnit tests
-Laravel Mix frontend assets
-Queue-based functionality
-Requirements
+- Composer dependencies
+- PHPUnit tests
+- Laravel Mix assets
+- Queue-based functionality
 
-Install the following on the Jenkins server:
+---
 
-Jenkins
-Git
-PHP 8.1 or newer
-Composer
-Node.js and npm
-MySQL or another supported database
-Java (required by Jenkins)
-Web server such as Apache or Nginx
-
-Project requirements:
-
-PHP ^8.1
-Laravel Framework ^12.0
-
-Frontend build uses Laravel Mix via npm scripts.
-
-Recommended Jenkins Plugins
+# Jenkins Requirements
 
 Install:
 
-Git plugin
-Pipeline plugin
-GitHub Integration plugin
-Credentials Binding plugin
-Workspace Cleanup plugin
-JUnit plugin
-HTML Publisher plugin
+- Jenkins
+- Git
+- PHP 8.2+
+- Composer
+- Node.js
+- npm
+- MySQL
+- Java JDK 17
+- Apache or Nginx
+
+---
+
+# Recommended Jenkins Plugins
+
+Required:
+
+- Git Plugin
+- Pipeline Plugin
+- GitHub Integration Plugin
+- Credentials Binding Plugin
+- Workspace Cleanup Plugin
+- JUnit Plugin
+- HTML Publisher Plugin
 
 Optional:
 
-Warnings Next Generation
-JaCoCo or coverage plugin
-SSH Agent plugin
-Jenkins Job Setup
+- Warnings NG
+- JaCoCo
+- SSH Agent Plugin
 
-Create a new job:
+---
 
+# Jenkins Job Setup
+
+Create job:
+
+```text
 New Item → Pipeline → i4ware-sdk-saas-app
+```
 
 Configure:
 
-Pipeline definition: Pipeline script from SCM
+```text
+Pipeline Definition: Pipeline script from SCM
 SCM: Git
 Repository URL: https://github.com/foghorn-hash/i4ware_SDK.git
 Branch: main
 Script Path: saas-app/Jenkinsfile
-Environment Configuration
+```
 
-Create a Jenkins credential for the .env file.
+---
+
+# Environment Configuration
 
 Example:
 
+```env
 APP_NAME=i4ware_SDK
 APP_ENV=testing
 APP_KEY=
@@ -373,164 +591,15 @@ DB_PASSWORD=secret
 QUEUE_CONNECTION=database
 CACHE_STORE=file
 SESSION_DRIVER=file
+```
 
-Queues must be configured because features such as video processing depend on them.
+---
 
-Jenkinsfile
+# Queue Worker Setup
 
-Create:
+Example Supervisor config:
 
-saas-app/Jenkinsfile
-pipeline {
-    agent any
-
-    options {
-        timestamps()
-        disableConcurrentBuilds()
-    }
-
-    environment {
-        APP_ENV = 'testing'
-        COMPOSER_ALLOW_SUPERUSER = '1'
-    }
-
-    stages {
-        stage('Checkout') {
-            steps {
-                checkout scm
-            }
-        }
-
-        stage('Prepare Workspace') {
-            steps {
-                dir('saas-app') {
-                    sh 'cp .env.example .env || true'
-                }
-            }
-        }
-
-        stage('Install PHP Dependencies') {
-            steps {
-                dir('saas-app') {
-                    sh 'composer install --no-interaction --prefer-dist --optimize-autoloader'
-                }
-            }
-        }
-
-        stage('Install Node Dependencies') {
-            steps {
-                dir('saas-app') {
-                    sh 'npm install'
-                }
-            }
-        }
-
-        stage('Build Frontend Assets') {
-            steps {
-                dir('saas-app') {
-                    sh 'npm run production'
-                }
-            }
-        }
-
-        stage('Laravel Setup') {
-            steps {
-                dir('saas-app') {
-                    sh 'php artisan key:generate --force'
-                    sh 'php artisan config:clear'
-                    sh 'php artisan cache:clear'
-                    sh 'php artisan route:clear'
-                    sh 'php artisan view:clear'
-                }
-            }
-        }
-
-        stage('Database Migration') {
-            steps {
-                dir('saas-app') {
-                    sh 'php artisan migrate --force'
-                }
-            }
-        }
-
-        stage('Run Tests') {
-            steps {
-                dir('saas-app') {
-                    sh './vendor/bin/phpunit --log-junit build/phpunit.xml'
-                }
-            }
-            post {
-                always {
-                    junit 'saas-app/build/phpunit.xml'
-                }
-            }
-        }
-
-        stage('Generate Documentation') {
-            steps {
-                dir('saas-app') {
-                    sh 'mkdir -p build/docs'
-                    sh 'php artisan route:list > build/docs/routes.txt'
-                    sh 'php artisan about > build/docs/laravel-about.txt || true'
-                }
-            }
-        }
-
-        stage('Archive Build Artifacts') {
-            steps {
-                archiveArtifacts artifacts: 'saas-app/build/**/*', fingerprint: true
-            }
-        }
-    }
-
-    post {
-        always {
-            cleanWs()
-        }
-
-        success {
-            echo 'Jenkins build completed successfully.'
-        }
-
-        failure {
-            echo 'Jenkins build failed.'
-        }
-    }
-}
-GitHub Webhook
-
-In GitHub:
-
-Repository → Settings → Webhooks → Add webhook
-
-Settings:
-
-Payload URL: https://your-jenkins-domain/github-webhook/
-Content type: application/json
-Events: Just the push event
-
-In Jenkins, enable:
-
-GitHub hook trigger for GITScm polling
-Deployment
-
-Add a deployment stage:
-
-stage('Deploy') {
-    when {
-        branch 'main'
-    }
-    steps {
-        sh '''
-            echo "Deploy application here"
-            # rsync, SSH, Docker, or cloud deployment
-        '''
-    }
-}
-Queue Worker Setup
-
-Example Supervisor configuration:
-
+```ini
 [program:i4ware-saas-queue]
 process_name=%(program_name)s_%(process_num)02d
 command=php /var/www/i4ware_SDK/saas-app/artisan queue:work --sleep=3 --tries=3 --timeout=120
@@ -540,22 +609,28 @@ user=www-data
 numprocs=1
 redirect_stderr=true
 stdout_logfile=/var/www/i4ware_SDK/saas-app/storage/logs/queue.log
+```
 
 Run:
 
+```bash
 sudo supervisorctl reread
 sudo supervisorctl update
 sudo supervisorctl start i4ware-saas-queue:*
-Optional Documentation Automation
+```
 
-This pipeline can generate:
+---
 
-Laravel route documentation
-PHPUnit reports
-HTML build reports
-API documentation
-UML diagrams
-Javadoc-style documentation
-Summary
+# Summary
 
-This setup provides a complete Jenkins CI/CD pipeline for a Laravel SaaS application, including build, test, documentation, and deployment capabilities.
+This setup provides:
+
+- Laravel 12 environment
+- React front-end
+- OpenAI support
+- Pusher support
+- Java/Tomcat support
+- Jenkins CI/CD
+- Python CAD tooling
+- Queue workers
+- Cross-platform support
